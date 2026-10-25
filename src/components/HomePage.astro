@@ -10,7 +10,7 @@ import Contact from './Contact.astro';
 import ClientLogoCarousel from './ClientLogoCarousel.astro';
 import { featuredServices, supportingServices, process, faqs } from '../data/site';
 import advisory from '../assets/photos/advisory.jpg';
-import demoOneHero from '../../img/Reunion-con-JZFv6.png';
+import homeHero from '../../img/Reunion-con-JZFv6.png';
 const metadata = {
   title: 'Auditoría y asesoría contable para MYPES en Perú | J&J CONSULTORES Y AUDITORES',
   description: 'J&J CONSULTORES Y AUDITORES: auditoría financiera y tributaria, outsourcing contable y gestión de planillas para MYPES en Perú. Diagnóstico contable y tributario gratuito.',
@@ -30,9 +30,9 @@ const metadata = {
           <div class="hero-actions"><a href="#contacto" class="button">Solicitar diagnóstico gratuito <Icon /></a><a href="#servicios" class="text-link">Explorar servicios <Icon /></a></div>
           <div class="hero-assurance"><span><Icon name="check" />Atención personalizada</span><span><Icon name="check" />Información confidencial</span></div>
         </div>
-        <div class="hero-visual demo1-hero-visual">
+        <div class="hero-visual home-hero-visual">
           <div class="hero-blue-shape" aria-hidden="true"></div>
-          <div class="hero-photo demo1-hero-photo"><Image src={demoOneHero} alt="Equipo profesional reunido en una oficina durante una sesión de trabajo, fotografía ilustrativa" widths={[640, 1000, 1400]} sizes="(max-width: 900px) 92vw, 48vw" format="webp" loading="eager" fetchpriority="high" /></div>
+          <div class="hero-photo home-hero-photo"><Image src={homeHero} alt="Equipo profesional reunido en una oficina durante una sesión de trabajo, fotografía ilustrativa" widths={[640, 1000, 1400]} sizes="(max-width: 900px) 92vw, 48vw" format="webp" loading="eager" fetchpriority="high" /></div>
           <div class="experience-badge"><strong>20<span>+</span></strong><span>Años de experiencia<br />de nuestros socios</span><div class="badge-line" aria-hidden="true"></div></div>
           <span class="dot-pattern hero-dots" aria-hidden="true"></span>
         </div>

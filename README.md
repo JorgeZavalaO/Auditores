@@ -30,13 +30,15 @@ Open Astro's printed local URL. `npm test` uses Node's built-in runner and build
 - `src/data/site.ts`: confirmed company identity, contact details, client marks, home services, process and FAQs.
 - `src/data/aboutCompany.ts`: source-grounded company story, mission, vision, values and supplied CEO biography.
 - `src/data/serviceCatalog.ts`: seven service/diagnostic categories from the supplied Word.
-- `src/components/DemoOneLanding.astro`: retained selected home composition, including its polished hero image and client carousel.
+- `src/components/HomePage.astro`: production home composition, including its polished hero image and client carousel.
 - `src/components/AboutCompanyPage.astro`: institutional page and CEO profile.
 - `src/components/ServicesPage.astro` and `ServiceCatalog.astro`: selected services design and reusable detailed catalog.
 - `src/components/Header.astro`, `Footer.astro`, `Contact.astro`: navigation, consistent contact channels and safe form preview.
 - `src/layouts/BaseLayout.astro`: shared language, per-page canonical/social URLs and one consistent business identity.
 - `src/styles/global.css`: visual tokens and responsive layouts; primary color `#0A1267`.
 - `config/site.mjs`: domain validation and explicit launch gate.
+
+Keep `src/pages/index.astro`, `src/pages/nosotros/index.astro`, `src/pages/servicios/index.astro` and `src/pages/robots.txt.ts`: these files define the public routes and crawler policy. Edit page composition in the imported components, shared content in `src/data/`, and styles in `src/styles/global.css` or the component's own style block. Do not delete route entries or edit generated `dist/` files to update content.
 
 The supplied Word, reference image, original logos and photographs remain unchanged. The partners' experience is not represented as the firm's age; no founding date, address, credentials, reviews or testimonials were invented. The CEO profile uses the supplied portrait of Jorge Luis Zavala Félix. Other illustrative photographs are identified as such.
 

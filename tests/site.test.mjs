@@ -83,8 +83,8 @@ function assertPageContent(pages, output) {
   assert.equal(descriptions.size, 3, 'Each intent needs a distinct description');
   const home = pages.get('/');
   assert.match(home, /Claridad en tus números/);
-  assert.match(home, /class="hero-visual demo1-hero-visual"/);
-  assert.match(home, /class="hero-photo demo1-hero-photo"/);
+  assert.match(home, /class="hero-visual home-hero-visual"/);
+  assert.match(home, /class="hero-photo home-hero-photo"/);
   assert.match(home, /Equipo profesional reunido en una oficina/);
   assert.doesNotMatch(home, /class="hero-caption"/);
   const beforeMain = home.slice(0, home.indexOf('<main'));
