@@ -12,8 +12,8 @@ const enabled = import.meta.env.PUBLIC_CONTACT_ENABLED !== 'false' && Boolean(si
   <div class="container contact-grid">
     <div class="contact-copy">
       <span class="eyebrow"><span></span>CONVERSEMOS</span>
-      <h2>El primer paso hacia una gestión más clara.</h2>
-      <p>Cuéntanos qué necesita tu empresa. Comencemos con un diagnóstico contable y tributario gratuito.</p>
+      <h2>Conversemos sobre las prioridades de tu organización.</h2>
+      <p>Cuéntanos qué necesita tu empresa. Podemos comenzar con un diagnóstico contable y tributario gratuito, de alcance acordado. Esta evaluación inicial no constituye una auditoría ni incluye un dictamen.</p>
       <div class="contact-details">
         <div><span class="contact-icon"><Icon name="phone" /></span><div><small>Teléfono de contacto</small><a class="contact-phone" href={`tel:${phone.replace(/\s/g, '')}`}><strong>{phone}</strong></a></div></div>
         <div><span class="contact-icon"><Icon name="mail" /></span><div><small>Correo electrónico</small><a class="contact-email" href={`mailto:${email}`}><strong>{email}</strong></a></div></div>
@@ -21,7 +21,7 @@ const enabled = import.meta.env.PUBLIC_CONTACT_ENABLED !== 'false' && Boolean(si
       <div class="contact-note"><Icon name="shield" /><span>La confidencialidad y el trato cercano son parte de nuestra forma de trabajar.</span></div>
     </div>
     <div class="form-panel">
-      <div class="form-heading"><h3>Hablemos de tu empresa</h3><span>Diagnóstico gratuito</span></div>
+      <div class="form-heading"><h3>Hablemos de tu empresa</h3><span>Evaluación inicial gratuita</span></div>
       <p id="preview-notice" class="preview-notice">{enabled ? 'Usaremos sus datos para responder a su consulta, mediante Cloudflare y Resend. No incluya documentos ni información financiera confidencial.' : 'Formulario de vista previa. No envía ni guarda información.'}</p>
       <form id="diagnostic-form" aria-describedby="preview-notice" onsubmit={enabled ? undefined : 'return false'} data-contact-mode={enabled ? 'live' : 'preview'} data-sitekey={enabled ? sitekey : undefined}>
         <div class="form-row">
@@ -35,7 +35,7 @@ const enabled = import.meta.env.PUBLIC_CONTACT_ENABLED !== 'false' && Boolean(si
             {contactServices.map((service) => <option>{service}</option>)}
           </select>
         </label>
-        <label>Cuéntanos un poco más <textarea name="message" rows="3" placeholder="¿Qué te gustaría revisar o mejorar?" maxlength="2000"></textarea></label>
+        <label>Objetivos de la consulta <textarea name="message" rows="3" placeholder="Indica el área o proceso a revisar y las prioridades de tu empresa. No incluyas información confidencial." maxlength="2000"></textarea></label>
         {enabled && <>
           <div class="contact-trap" aria-hidden="true"><label>Sitio web <input type="text" name="website" tabindex="-1" autocomplete="off" /></label></div>
           <div id="contact-verification"></div>

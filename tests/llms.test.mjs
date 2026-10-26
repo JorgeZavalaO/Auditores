@@ -11,5 +11,10 @@ test('the llms directory describes the firm and links only to its published reso
     'https://jjconsultores.pe/servicios/', 'https://jjconsultores.pe/sitemap-index.xml']);
   assert.ok(content.includes('jzavala@jjconsultores.pe'));
   assert.ok(content.includes('+51 956 481 871'));
+  assert.match(content, /al servicio de las empresas/);
+  assert.doesNotMatch(content, /medianas|grandes/);
+  assert.match(content, /evaluación inicial de información seleccionada y alcance acordado/);
+  assert.match(content, /No constituye una auditoría ni una revisión exhaustiva/);
+  assert.doesNotMatch(content, /\b(?:mypes?|pymes?)\b/i);
   assert.doesNotMatch(content, /demo[123]|RESEND_API_KEY|TURNSTILE_SECRET_KEY|localhost|example\.com/);
 });

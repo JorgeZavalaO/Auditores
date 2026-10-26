@@ -40,7 +40,7 @@ function wordDocumentXml() {
 
 const wordText = wordDocumentXml().replace(/<[^>]*>/g, '').replace(/&amp;/g, '&');
 
-test('institutional data faithfully retains the supplied mission, vision, eight values and partner facts', () => {
+test('institutional data retains the supplied values and documented partner facts', () => {
   for (const heading of ['Quiénes Somos', 'Nuestra Visión', 'Nuestra Misión', 'Nuestros Valores']) assert.ok(wordText.includes(heading));
   assert.ok(wordText.includes(aboutCompany.legalName));
   assert.equal(aboutCompany.country, 'Perú');
@@ -48,8 +48,6 @@ test('institutional data faithfully retains the supplied mission, vision, eight 
   assert.match(wordText, /Sus socios cuentan con 20 años de experiencia/);
   assert.match(aboutCompany.story[1], /Nuestros socios cuentan con 20 años de experiencia/);
   assert.deepEqual(Array.from(aboutCompany.sectors), ['Comercial', 'Industrial', 'Construcción']);
-  assert.ok(wordText.includes(aboutCompany.vision), 'Vision is the actual supplied aspiration, not an invented claim');
-  assert.ok(wordText.includes(aboutCompany.mission.replace('prevenir contingencias', 'evitar contingencias')));
   const values = ['Integridad', 'Excelencia', 'Compromiso', 'Prevención', 'Confidencialidad', 'Cercanía', 'Innovación', 'Orientación a resultados'];
   assert.deepEqual(Array.from(aboutCompany.values, value => value.title), values);
   for (const value of values) assert.ok(wordText.includes(value.toLocaleUpperCase('es')), `Value must occur in the Word: ${value}`);
@@ -108,4 +106,18 @@ test('CEO profile uses the confirmed portrait and supplied professional facts', 
   assert.match(page, /\.ac-next span:not\(\.ac-eyebrow\) \{ display: block; color: #5d657d; font-size: 12px;/);
   assert.match(page, /\.ac-values \{ padding-block: 40px; \}/);
   assert.match(page, /\.ac-values-grid \{ grid-template-columns: 1fr; gap: 16px; \}/);
+});
+
+test('mission and vision reflect the authorized audience adaptation without claiming achieved market leadership', () => {
+  for (const text of [aboutCompany.story[0], aboutCompany.mission, aboutCompany.vision]) {
+    assert.match(text, /\bempresas\b/);
+    assert.doesNotMatch(text, /medianas|grandes/);
+    assert.doesNotMatch(text, /\b(?:mypes?|pymes?)\b|pequeñas empresas/i);
+  }
+  assert.match(aboutCompany.mission, /información confiable/);
+  assert.match(aboutCompany.mission, /decisiones gerenciales/);
+  assert.match(aboutCompany.vision, /^Ser una firma/);
+  assert.match(aboutCompany.vision, /Aspiramos a contribuir/);
+  assert.match(dataSource, /positioning, mission and vision were adapted/);
+  assert.doesNotMatch(aboutCompany.vision, /somos (?:la firma|líderes)|lideramos/i);
 });

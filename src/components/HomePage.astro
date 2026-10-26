@@ -8,13 +8,13 @@ import SectionHeading from './SectionHeading.astro';
 import ServiceCard from './ServiceCard.astro';
 import Contact from './Contact.astro';
 import ClientLogoCarousel from './ClientLogoCarousel.astro';
-import { featuredServices, supportingServices, process, faqs } from '../data/site';
+import { company, featuredServices, supportingServices, process, faqs } from '../data/site';
 import advisory from '../assets/photos/advisory.jpg';
 import homeHero from '../../img/Reunion-con-JZFv6.png';
 const metadata = {
-  title: 'Auditoría y asesoría contable para MYPES en Perú | J&J CONSULTORES Y AUDITORES',
-  description: 'J&J CONSULTORES Y AUDITORES: auditoría financiera y tributaria, outsourcing contable y gestión de planillas para MYPES en Perú. Diagnóstico contable y tributario gratuito.',
-  siteName: 'J&J CONSULTORES Y AUDITORES',
+  title: company.title,
+  description: company.description,
+  siteName: company.name,
   favicon: '/jj-favicon.svg',
 };
 ---
@@ -26,7 +26,7 @@ const metadata = {
         <div class="hero-copy">
           <span class="eyebrow"><span></span>AUDITORÍA Y ASESORÍA CONTABLE EN PERÚ</span>
           <h1>Claridad en tus números.<br /><span>Confianza en tus decisiones.</span></h1>
-          <p>Ayudamos a las MYPES a ordenar su contabilidad, identificar riesgos y tomar decisiones con información que importa.</p>
+          <p>Acompañamos a las empresas en su gestión contable, financiera y tributaria, con información confiable para identificar riesgos y respaldar decisiones gerenciales.</p>
           <div class="hero-actions"><a href="#contacto" class="button">Solicitar diagnóstico gratuito <Icon /></a><a href="#servicios" class="text-link">Explorar servicios <Icon /></a></div>
           <div class="hero-assurance"><span><Icon name="check" />Atención personalizada</span><span><Icon name="check" />Información confidencial</span></div>
         </div>
@@ -49,9 +49,9 @@ const metadata = {
       <div class="container about-grid">
         <div class="about-visual"><div class="about-photo"><Image src={advisory} alt="Análisis de documentación financiera en una reunión, fotografía ilustrativa" widths={[500, 800, 1100]} sizes="(max-width: 900px) 90vw, 43vw" format="webp" loading="lazy" /></div><div class="about-statement"><Icon name="shield" /><span>Prevención, integridad<br /><strong>y cercanía.</strong></span></div><span class="dot-pattern about-dots" aria-hidden="true"></span></div>
         <div class="about-copy">
-          <SectionHeading eyebrow="MÁS QUE CONTABILIDAD" title="Entendemos los números. Entendemos tu negocio." />
-          <p>Detrás de cada cifra hay una decisión importante. Por eso combinamos experiencia contable, criterio financiero y un acompañamiento cercano para ayudarte a avanzar con una visión más clara.</p>
-          <p>Somos una firma peruana orientada a MYPES. Nuestros socios cuentan con 20 años de experiencia en los sectores comercial, industrial y construcción.</p>
+          <SectionHeading eyebrow="CRITERIO FINANCIERO Y VISIÓN EMPRESARIAL" title="Entendemos los números. Respaldamos tus decisiones." />
+          <p>La gerencia necesita información confiable para evaluar riesgos y definir prioridades. Combinamos experiencia contable, criterio financiero y una relación directa con los responsables de tu empresa.</p>
+          <p>Somos una firma peruana de consultoría y auditoría al servicio de las empresas. Nuestros socios cuentan con 20 años de experiencia en los sectores comercial, industrial y construcción.</p>
           <div class="about-values"><div><Icon name="check" /><span><strong>Anticiparnos, no solo corregir</strong>Identificamos riesgos y proponemos acciones preventivas.</span></div><div><Icon name="check" /><span><strong>Explicar con claridad</strong>Información útil y comprensible para decidir con criterio.</span></div></div>
           <a href="#metodologia" class="text-link">Conoce nuestra forma de trabajar <Icon /></a>
           <div data-about-link><a href="/nosotros/" class="text-link">Conoce nuestra firma <Icon /></a></div>
@@ -61,24 +61,24 @@ const metadata = {
 
     <section id="servicios" class="services-section section-space">
       <div class="container">
-        <div class="services-intro"><SectionHeading light eyebrow="SOLUCIONES PARA TU EMPRESA" title="El respaldo que tu negocio necesita." description="Desde el día a día contable hasta una revisión independiente. Servicios que se adaptan al momento de tu empresa." /><a href="#contacto" class="button button-outline">Encontrar mi solución <Icon /></a></div>
+        <div class="services-intro"><SectionHeading light eyebrow="SOLUCIONES PARA TU EMPRESA" title="Control, información y criterio para decidir." description="Auditoría, outsourcing y gestión empresarial. Definimos el alcance de cada servicio según los objetivos y procesos de tu organización." /><a href="#contacto" class="button button-outline">Consultar un servicio <Icon /></a></div>
         <div class="service-grid">{featuredServices.map((service) => <ServiceCard {...service} />)}</div>
         <div class="supporting-services">{supportingServices.map((service) => <article><Icon name={service.icon} /><div><h3>{service.title}</h3><p>{service.description}</p></div></article>)}</div>
       </div>
     </section>
 
     <section class="diagnostic-section">
-      <div class="container diagnostic-inner"><div class="diagnostic-label"><span>EL PUNTO DE PARTIDA</span><strong>Diagnóstico<br />gratuito.</strong></div><div class="diagnostic-copy"><h2>Antes de decidir, conoce dónde estás.</h2><p>Revisamos tu situación contable y tributaria para identificar riesgos y establecer prioridades concretas. Una primera mirada para saber por dónde empezar.</p></div><a href="#contacto" class="button">Quiero mi diagnóstico <Icon /></a></div>
+      <div class="container diagnostic-inner"><div class="diagnostic-label"><span>EVALUACIÓN INICIAL</span><strong>Diagnóstico<br />gratuito.</strong></div><div class="diagnostic-copy"><h2>Identifica riesgos. Define prioridades.</h2><p>Revisamos información contable y tributaria seleccionada, con un alcance acordado previamente. Es una evaluación inicial: no constituye una auditoría ni incluye un dictamen.</p></div><a href="#contacto" class="button">Solicitar diagnóstico <Icon /></a></div>
     </section>
 
     <section id="metodologia" class="process-section section-space">
-      <div class="container"><div class="process-intro"><SectionHeading eyebrow="ASÍ TRABAJAMOS" title="Un camino claro, desde el primer día." /><p>Sin complejidades innecesarias.<br />Con una ruta de trabajo que puedas entender.</p></div>
+      <div class="container"><div class="process-intro"><SectionHeading eyebrow="ASÍ TRABAJAMOS" title="Un alcance claro, desde el primer día." /><p>Objetivos y responsabilidades definidos.<br />Coordinación con los responsables de tu empresa.</p></div>
         <ol class="process-grid">{process.map((step, index) => <li><div class="process-number"><span>0{index + 1}</span><Icon /></div><h3>{step.title}</h3><p>{step.description}</p></li>)}</ol>
       </div>
     </section>
 
     <section class="commitment-section">
-      <div class="container commitment-inner"><span class="commitment-mark" aria-hidden="true">“</span><div><span class="eyebrow">NUESTRO COMPROMISO</span><h2>Que la contabilidad deje de ser una obligación y se convierta en una herramienta para tu negocio.</h2></div><span class="commitment-side">Información precisa.<br />Acompañamiento cercano.<br />Una gestión mejor preparada.</span></div>
+      <div class="container commitment-inner"><span class="commitment-mark" aria-hidden="true">“</span><div><span class="eyebrow">NUESTRO COMPROMISO</span><h2>Que la información contable y financiera respalde el control de tu organización y las decisiones de la gerencia.</h2></div><span class="commitment-side">Información confiable.<br />Criterio profesional.<br />Acompañamiento cercano.</span></div>
     </section>
 
     <section id="preguntas" class="faq-section section-space">

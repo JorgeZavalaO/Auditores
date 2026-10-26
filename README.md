@@ -28,7 +28,7 @@ Open Astro's printed local URL. `npm test` uses Node's built-in runner and build
 ## Content and components
 
 - `src/data/site.ts`: confirmed company identity, contact details, client marks, home services, process and FAQs.
-- `src/data/aboutCompany.ts`: source-grounded company story, mission, vision, values and supplied CEO biography.
+- `src/data/aboutCompany.ts`: adapted enterprise positioning, mission and vision, plus source-grounded partner facts, values and supplied CEO biography.
 - `src/data/serviceCatalog.ts`: seven service/diagnostic categories from the supplied Word.
 - `src/components/HomePage.astro`: production home composition, including its polished hero image and client carousel.
 - `src/components/AboutCompanyPage.astro`: institutional page and CEO profile.
@@ -58,11 +58,21 @@ Without JavaScript, logos remain visible as a static grid. After enhancement, mo
 
 | Page | Main search intent |
 | --- | --- |
-| Home | Accounting/auditing support for Peruvian MYPES and first contact |
+| Home | Auditing and financial/accounting support for companies in Peru |
 | Services | Service scope, deliverables and the complete portfolio |
 | About | Company identity, professional experience, values and leadership |
 
 Each page has a unique title and description, one H1 and descriptive local imagery. Launch-ready output has a self-referencing canonical and social page URL for each route, a three-page sitemap and consistent `ProfessionalService` identity/contact data. Pages do not canonicalize to the home page. No duplicate demo pages are emitted.
+
+### Audience and editorial scope
+
+General website copy, mission, vision and metadata use **companies** without repeatedly specifying company size. The audience FAQ alone clarifies that the proposal is primarily oriented toward medium and large enterprises in Peru. Retain the corporate positioning through financial information, risk assessment, internal controls and management decisions. Home metadata comes from `company` in `src/data/site.ts`, which also supplies the business description in structured data. Keep the about/services metadata and `public/llms.txt` aligned with that wording.
+
+The user-requested repositioning adapts the company introduction, mission and vision from the supplied Word document; these are no longer verbatim source quotations. Preserve the documented partner/CEO experience and values. Targeting larger organizations does not establish a history of large-company clients, certifications or additional service capabilities.
+
+The free accounting and tax diagnosis remains an **initial assessment of selected information with an agreed scope**, not an audit, exhaustive review or audit opinion. Paid work requires a separate service proposal. Outsourcing can support an internal team or cover agreed functions; it does not assume the client has no accounting department. Existing contact-field names, service options and delivery behavior are unchanged.
+
+Regression checks reject the former audience, limit explicit company-size targeting to one FAQ answer, verify consistent search/social/business descriptions, and preserve the documented company facts and visual contracts. Historical documents and generated `.astro/` snapshots are not editorial sources; rebuild generated output rather than editing those copies.
 
 Preview remains the default: `noindex, nofollow`, `robots.txt` with `Disallow: /`, and no canonical, sitemap or business schema. A domain alone does not enable indexing. To prepare an explicitly authorized launch:
 

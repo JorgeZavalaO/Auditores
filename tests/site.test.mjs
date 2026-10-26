@@ -45,6 +45,14 @@ function assertPageContent(pages, output) {
     const title = html.match(/<title>(.*?)<\/title>/)?.[1];
     const description = html.match(/<meta name="description" content="([^"]+)"/)?.[1];
     assert.ok(title && description, path);
+    assert.match(description, /\bempresas\b/, `${path}: business audience in search metadata`);
+    assert.doesNotMatch(`${title} ${description}`, /medianas|grandes/, `${path}: metadata avoids repetitive size qualifiers`);
+    assert.match(html.match(/<main\b[\s\S]*?<\/main>/)?.[0] ?? '', /\bempresas\b/, `${path}: visible business audience`);
+    assert.equal((html.match(/empresas medianas y grandes/g) || []).length, path === '/' ? 1 : 0, `${path}: size targeting belongs only in one home FAQ answer`);
+    assert.doesNotMatch(html, /\b(?:mypes?|pymes?|microempresas?)\b|pequeñas\s+y\s+medianas\s+empresas/iu, path);
+    assert.ok(html.includes(`property="og:title" content="${title}"`), `${path}: social title matches search title`);
+    assert.ok(html.includes(`property="og:description" content="${description}"`), `${path}: social description matches search description`);
+    assert.ok(html.includes(`name="twitter:description" content="${description}"`), `${path}: Twitter description matches search description`);
     titles.add(title);
     descriptions.add(description);
     assert.match(html, /J(?:&amp;|&)J CONSULTORES Y AUDITORES/);
@@ -97,6 +105,17 @@ function assertPageContent(pages, output) {
   assert.match(home, /Formulario de vista previa\. No envía ni guarda información\./);
   assert.match(home, /type="email"[^>]+required/);
   assert.match(home, /role="status" aria-live="polite"/);
+  assert.match(contact, /evaluación inicial no constituye una auditoría ni incluye un dictamen/);
+  const audienceFaq = [...home.matchAll(/<details>[\s\S]*?<\/details>/g)].map(([item]) => item).find((item) => item.includes('¿A qué empresas están dirigidos sus servicios?'));
+  assert.ok(audienceFaq, 'The audience FAQ is retained');
+  assert.match(audienceFaq, /<p>Nuestra propuesta se orienta principalmente a empresas medianas y grandes en Perú\./);
+  assert.doesNotMatch(home.match(/<section id="inicio"[\s\S]*?<\/section>/)?.[0] ?? '', /medianas|grandes/);
+  assert.doesNotMatch(contact, /medianas|grandes/);
+  assert.match(home, /¿Pueden apoyar a nuestro equipo contable y financiero\?/);
+  assert.match(home, /No constituye una auditoría ni una revisión exhaustiva/);
+  const auditPosition = home.indexOf('Información confiable y riesgos visibles');
+  const outsourcingPosition = home.indexOf('Respaldo para tu gestión financiera');
+  assert.ok(auditPosition >= 0 && outsourcingPosition > auditPosition, 'Auditing leads the featured service portfolio');
   assert.equal((home.match(/<details>/g) || []).length, 5);
   for (const client of ['AQUARA', 'CMFC', 'DELPA', 'ECEL', 'HFP', 'MRTHREE', 'SANTOS', 'TRAIRE', 'VENMATIC', 'VIPE']) {
     assert.equal((home.match(new RegExp(`alt="${client}"`, 'g')) || []).length, 2, client);
@@ -108,6 +127,9 @@ function assertPageContent(pages, output) {
   assert.match(about, /más de 20 años/);
   assert.match(about, /más de 5 años/);
   assert.match(about, /aria-current="page"/);
+  assert.match(about, /id="mision"[\s\S]*?para empresas en Perú/);
+  assert.match(about, /id="vision"[\s\S]*?Aspiramos a contribuir/);
+  assert.doesNotMatch(about, /El formulario de contacto no envía ni guarda información/);
   const services = pages.get('/servicios/');
   assert.doesNotMatch(services, /<form\b|service-demo[23]/);
   const catalogSource = readFileSync(join(root, 'src/data/serviceCatalog.ts'), 'utf8');
@@ -117,6 +139,10 @@ function assertPageContent(pages, output) {
   assert.equal((services.match(/class="catalog-service"/g) || []).length, 6);
   assert.match(services, /id="diagnostico"/);
   assert.match(services, /href="\/#contacto"/);
+  assert.match(services, /Apoyamos al equipo contable y financiero/);
+  assert.match(services, /evaluación inicial gratuita/);
+  assert.match(services, /No constituye una auditoría ni una revisión exhaustiva/);
+  assert.doesNotMatch(services, /evaluación integral de la situación|sin mantener una estructura interna completa/);
 }
 
 test('preview is the safe default, even when only a domain is configured', () => {
@@ -193,6 +219,10 @@ test('launch-ready metadata gives each primary page its own canonical and shares
     assert.equal(schema.name, 'J&J CONSULTORES Y AUDITORES');
     assert.equal(schema.email, email);
     assert.equal(schema.telephone, phone);
+    assert.match(schema.description, /para empresas en Perú/);
+    assert.doesNotMatch(schema.description, /medianas|grandes/);
+    assert.doesNotMatch(schema.description, /\b(?:mypes?|pymes?)\b/i);
+    assert.equal(schema.description, pages.get('/').match(/<meta name="description" content="([^"]+)"/)?.[1]);
     assert.equal(schema.hasOfferCatalog.itemListElement.length, 3);
     assert.equal('address' in schema, false);
   }

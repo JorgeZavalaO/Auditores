@@ -12,10 +12,10 @@ const contactEmail = company.email;
 const contactPhone = company.phone;
 const identity = 'J&J CONSULTORES Y AUDITORES';
 const content = {
-  eyebrow: 'SOLUCIONES PARA EL DÍA A DÍA Y LO QUE VIENE', title: 'El respaldo que tu empresa necesita para avanzar.', intro: 'Desde la gestión contable y laboral hasta la auditoría y la tecnología. Encuentra un servicio que responda al momento de tu negocio.', contact: 'Encontrar mi solución', label: 'CONTABILIDAD · PERSONAS · CONFIANZA',
+  eyebrow: 'AUDITORÍA Y CONSULTORÍA EMPRESARIAL', title: 'Información confiable. Gestión con mayor control.', intro: 'Auditoría, outsourcing y gestión contable, laboral y tecnológica para empresas. Definimos cada encargo según los objetivos y procesos de tu organización.', contact: 'Consultar un servicio', label: 'INFORMACIÓN · CONTROL · DECISIONES',
 };
 ---
-<BaseLayout title={`Servicios contables y de auditoría | ${identity}`} description={`${identity}: auditoría, outsourcing contable, planillas, procesos, regularización y consultoría ERP. Diagnóstico contable y tributario gratuito.`} siteName={identity} favicon="/jj-favicon.svg">
+<BaseLayout title={`Servicios de auditoría y consultoría empresarial | ${identity}`} description="Auditoría, outsourcing contable, planillas, control interno y ERP para empresas en Perú. Evaluación inicial con alcance acordado." siteName={identity} favicon="/jj-favicon.svg">
   <div class="services-page service-demo1">
     <div class="sp-notice"><div class="sp-container"><span>PERÚ · CONSULTORÍA EMPRESARIAL</span><span>{identity}</span></div></div>
     <header class="sp-header">
@@ -37,13 +37,13 @@ const content = {
         </div>
       </section>
       <section class="sp-catalog sp-container" id="catalogo" aria-labelledby="catalog-title">
-        <div class="sp-catalog-intro"><span class="sp-eyebrow">UN PORTAFOLIO, DIFERENTES NECESIDADES</span><h2 id="catalog-title">Encuentra tu punto de partida.</h2><p>Cada servicio parte de entender tu situación y definir un alcance claro. Explora las áreas de trabajo y el valor que pueden aportar a tu empresa.</p></div>
+        <div class="sp-catalog-intro"><span class="sp-eyebrow">SERVICIOS CON ALCANCE DEFINIDO</span><h2 id="catalog-title">Respaldo para las prioridades de tu organización.</h2><p>Coordinamos los objetivos con los responsables de tu empresa. Cada propuesta define el alcance, los entregables y los plazos del servicio.</p></div>
         <div class="sp-catalog-layout">
           <nav class="sp-index" aria-label="Índice de servicios"><span>EXPLORAR SERVICIOS</span><ol>{serviceCatalog.map((service) => <li><a href={`#${service.id}`}>{service.shortTitle}<Icon /></a></li>)}</ol></nav>
           <div class="sp-detail"><ServiceCatalog home={home} /></div>
         </div>
       </section>
-      <section class="sp-next"><div class="sp-container"><div><span class="sp-eyebrow">EL SIGUIENTE PASO</span><h2>Una conversación para entender lo que necesitas.</h2><p>Cuéntanos sobre tu empresa y el servicio de interés. Encuentra el formulario y nuestros canales de atención en la sección de contacto.</p></div><a class="sp-button" href={`${home}#contacto`}>{content.contact}<Icon /></a></div></section>
+      <section class="sp-next"><div class="sp-container"><div><span class="sp-eyebrow">EL SIGUIENTE PASO</span><h2>Conversemos sobre el alcance que necesita tu empresa.</h2><p>Cuéntanos los objetivos de tu organización y el servicio de interés. Coordinaremos una evaluación inicial para definir prioridades y una propuesta específica.</p></div><a class="sp-button" href={`${home}#contacto`}>{content.contact}<Icon /></a></div></section>
     </main>
     <footer class="sp-footer"><div class="sp-container sp-footer-top"><JJBrand light href={home} /><p>Criterio profesional.<br />Acompañamiento cercano.</p><a href={home}>Volver a la página principal <Icon /></a></div><div class="sp-container sp-example"><span>Correo de contacto</span><a class="sp-email" href={`mailto:${contactEmail}`}>{contactEmail}</a><span>Teléfono de contacto</span><a class="sp-phone" href={`tel:${contactPhone.replace(/\s/g, '')}`}>{contactPhone}</a></div><div class="sp-container sp-footer-bottom"><span>© {new Date().getFullYear()} {company.legalName}</span><span>Consultoría empresarial · Perú</span></div></footer>
   </div>

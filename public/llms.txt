@@ -1,6 +1,6 @@
 ﻿# J&J CONSULTORES Y AUDITORES
 
-> Firma peruana de auditoría y asesoría contable para MYPES. Ofrece auditoría financiera y tributaria, outsourcing contable y financiero y servicios de gestión empresarial.
+> Firma peruana de consultoría y auditoría al servicio de las empresas. Ofrece auditoría financiera y tributaria, outsourcing contable y financiero, control interno y servicios de gestión empresarial.
 
 El sitio oficial es https://jjconsultores.pe/. La información detallada y vigente de la firma se encuentra en las siguientes páginas.
 
@@ -12,12 +12,14 @@ El sitio oficial es https://jjconsultores.pe/. La información detallada y vigen
 
 ## Servicios
 
-- Outsourcing contable y financiero.
 - Auditoría financiera y tributaria.
+- Outsourcing contable y financiero.
 - Gestión laboral y planillas.
 - Procesos y control interno.
 - Regularización contable.
 - Consultoría en sistemas ERP.
+
+El diagnóstico contable y tributario gratuito es una evaluación inicial de información seleccionada y alcance acordado. No constituye una auditoría ni una revisión exhaustiva, y no incluye un dictamen de auditoría.
 
 ## Contacto
 
