@@ -15,7 +15,7 @@ const pagePaths = ['/', '/nosotros/', '/servicios/'];
 const allPosts = readBlogPosts(join(root, 'src/content/blog'));
 const articles = publishedPosts(allPosts);
 const blogPaths = ['/blog/', ...articles.map((post) => `/blog/${post.slug}/`)];
-const expectedHtml = [...pagePaths, ...blogPaths].map((path) => `${path.slice(1)}index.html`).sort();
+const expectedHtml = [...[...pagePaths, ...blogPaths].map((path) => `${path.slice(1)}index.html`), '404.html'].sort();
 const email = 'jzavala@jjconsultores.pe';
 const phone = '+51 956 481 871';
 const phoneHref = 'tel:+51956481871';
@@ -73,6 +73,15 @@ function assertSearchContract(pages) {
     assert.equal(new Set(ids).size, ids.length, `${path}: duplicate IDs`);
     assert.match(html.match(/<nav\b[^>]*aria-label="Navegación principal"[\s\S]*?<\/nav>/)?.[0] ?? '', /href="\/blog\/"/, `${path}: blog is in the main navigation`);
   }
+}
+
+// The 404 page must stay out of search results even in a launch-ready build.
+function assertNotFoundPage(output) {
+  const html = readFileSync(join(output, '404.html'), 'utf8');
+  assert.match(html, /<meta name="robots" content="noindex, nofollow">/);
+  assert.doesNotMatch(html, /rel="canonical"|application\/ld\+json|property="og:url"|rel="alternate"/);
+  assert.equal((html.match(/<h1\b/g) || []).length, 1);
+  for (const href of ['/', '/servicios/', '/blog/', '/#contacto']) assert.ok(html.includes(`href="${href}"`), href);
 }
 
 function assertBlogPages(pages, domain) {
@@ -266,6 +275,7 @@ test('the primary site preserves all three selected pages and safe preview behav
   const blog = readBlogPages(output);
   assertSearchContract(new Map([...pages, ...blog]));
   assertBlogPages(blog);
+  assertNotFoundPage(output);
   for (const html of [...pages.values(), ...blog.values()]) {
     assert.match(html, /<meta name="robots" content="noindex, nofollow">/);
     assert.doesNotMatch(html, /rel="canonical"|application\/ld\+json|property="og:url"|property="og:image"/);
@@ -284,6 +294,7 @@ test('launch-ready metadata gives each primary page its own canonical and shares
   const blog = readBlogPages(output);
   assertSearchContract(new Map([...pages, ...blog]));
   assertBlogPages(blog, domain);
+  assertNotFoundPage(output);
   for (const [path, html] of blog) {
     assert.match(html, /<meta name="robots" content="index, follow">/);
     assert.ok(html.includes(`<link rel="canonical" href="${domain}${path}">`), path);

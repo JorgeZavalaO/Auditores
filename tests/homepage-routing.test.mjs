@@ -21,7 +21,7 @@ test('the homepage uses its production name while retaining all required Astro r
   assert.equal(existsSync(join(root, 'src/data/demo1.ts')), false);
   const pages = join(root, 'src/pages');
   assert.deepEqual(files(pages).map((path) => path.slice(pages.length + 1).replaceAll('\\', '/')).sort(),
-    ['[feed].xml.ts', 'blog/[slug].astro', 'blog/index.astro', 'index.astro', 'llms.txt.ts', 'nosotros/index.astro', 'robots.txt.ts', 'servicios/index.astro']);
+    ['404.astro', '[feed].xml.ts', 'blog/[slug].astro', 'blog/index.astro', 'index.astro', 'llms.txt.ts', 'nosotros/index.astro', 'robots.txt.ts', 'servicios/index.astro']);
   for (const path of files(join(root, 'src'))) {
     if (!/\.(?:astro|css|ts|mjs)$/.test(path)) continue;
     assert.doesNotMatch(readFileSync(path, 'utf8'), /DemoOneLanding|demoOneHero|demo1-hero|demo1Contact/,

@@ -9,7 +9,7 @@ export const prefix = '/auditores-preview/';
 // Routes every preview must contain. Blog articles are discovered, but only under /blog/<slug>/.
 export const routes = ['index.html', 'nosotros/index.html', 'servicios/index.html', 'blog/index.html'];
 const articleRoute = /^blog\/[a-z0-9]+(?:-[a-z0-9]+)*\/index\.html$/;
-const isPage = file => routes.includes(file) || articleRoute.test(file);
+const isPage = file => routes.includes(file) || articleRoute.test(file) || file === '404.html';
 const root = fileURLToPath(new URL('../', import.meta.url));
 export const output = path.join(root, '.astro', 'pages-preview');
 const origin = 'https://jorgezavalao.github.io';

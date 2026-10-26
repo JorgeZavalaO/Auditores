@@ -11,7 +11,7 @@ test('the active configuration targets the existing Worker and its contact handl
   assert.equal(config.assets.directory, './dist');
   assert.equal(config.assets.binding, 'ASSETS');
   assert.deepEqual(config.assets.run_worker_first, ['/api/*']);
-  assert.equal(config.assets.not_found_handling, undefined);
+  assert.equal(config.assets.not_found_handling, '404-page', 'missing pages serve the generated 404.html with a 404 status');
   assert.equal(config.routes, undefined);
   assert.equal(config.route, undefined);
   assert.equal(config.workers_dev, false);

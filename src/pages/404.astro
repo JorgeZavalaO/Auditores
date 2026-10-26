@@ -1,0 +1,42 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Icon from '../components/Icon.astro';
+import { company } from '../data/site';
+const home = '/';
+---
+<BaseLayout title="Página no encontrada | J&J" description="La página que buscas no existe o cambió de dirección. Explora nuestros servicios, el blog o solicita un diagnóstico para tu empresa." siteName={company.name} noindex>
+  <Header servicesHref="/servicios/" aboutHref="/nosotros/" homeHref={home} anchorBase={home} />
+  <main id="contenido" class="not-found">
+    <div class="nf-container">
+      <span class="nf-eyebrow">ERROR 404</span>
+      <h1>No encontramos esta página.</h1>
+      <p>Es posible que la dirección haya cambiado o que el enlace esté incompleto. Estos accesos te llevarán a lo más consultado.</p>
+      <ul>
+        <li><a href={home}>Ir al inicio <Icon /></a></li>
+        <li><a href="/servicios/">Ver nuestros servicios <Icon /></a></li>
+        <li><a href="/blog/">Leer el blog <Icon /></a></li>
+        <li><a href={`${home}#contacto`}>Solicitar un diagnóstico <Icon /></a></li>
+      </ul>
+    </div>
+  </main>
+  <Footer servicesHref="/servicios/" aboutHref="/nosotros/" homeHref={home} anchorBase={home} />
+</BaseLayout>
+<style>
+  .not-found { background: #f4f6fb; padding-block: 110px; color: #141a38; }
+  .nf-container { width: min(760px, calc(100% - 80px)); margin-inline: auto; }
+  .nf-eyebrow { display: block; color: #3c50cf; font-size: 10px; font-weight: 800; letter-spacing: .12em; }
+  h1 { font-size: clamp(34px, 4.2vw, 52px); letter-spacing: -2px; line-height: 1.15; color: #0a1267; margin: 22px 0 0; }
+  .not-found p { font-size: 16px; line-height: 1.9; margin-top: 24px; max-width: 600px; }
+  ul { list-style: none; margin: 36px 0 0; padding: 0; display: grid; gap: 10px; }
+  li a { display: flex; align-items: center; justify-content: space-between; gap: 18px; background: #fff; border: 1px solid #d6dce8; padding: 16px 20px; color: #0a1267; font-size: 13px; font-weight: 800; }
+  li a:hover { border-color: #0a1267; }
+  li a:focus-visible { outline: 2px solid #0a1267; outline-offset: 3px; }
+  li svg { width: 19px; height: 19px; flex: 0 0 auto; }
+  @media (max-width: 700px) {
+    .not-found { padding-block: 60px; }
+    .nf-container { width: calc(100% - 40px); }
+    h1 { letter-spacing: -1px; }
+  }
+</style>
