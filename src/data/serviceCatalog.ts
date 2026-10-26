@@ -1,5 +1,7 @@
 export interface CatalogService {
   id: string;
+  /** Public URL segment under /servicios/; keep it keyword-based and never change it once published. */
+  slug: string;
   title: string;
   shortTitle: string;
   icon: string;
@@ -12,6 +14,7 @@ export interface CatalogService {
 export const serviceCatalog: CatalogService[] = [
   {
     id: 'auditoria',
+    slug: 'auditoria-financiera-y-tributaria',
     title: 'Auditoría financiera y tributaria',
     shortTitle: 'Auditoría',
     icon: 'shield',
@@ -21,6 +24,7 @@ export const serviceCatalog: CatalogService[] = [
   },
   {
     id: 'outsourcing',
+    slug: 'outsourcing-contable-y-financiero',
     title: 'Outsourcing contable y financiero',
     shortTitle: 'Outsourcing',
     icon: 'document',
@@ -30,6 +34,7 @@ export const serviceCatalog: CatalogService[] = [
   },
   {
     id: 'planillas',
+    slug: 'gestion-laboral-y-planillas',
     title: 'Gestión laboral y administración de planillas',
     shortTitle: 'Gestión laboral',
     icon: 'layers',
@@ -39,6 +44,7 @@ export const serviceCatalog: CatalogService[] = [
   },
   {
     id: 'procesos',
+    slug: 'procesos-contables-y-control-interno',
     title: 'Implementación y optimización de procesos contables',
     shortTitle: 'Procesos contables',
     icon: 'layers',
@@ -48,6 +54,7 @@ export const serviceCatalog: CatalogService[] = [
   },
   {
     id: 'regularizacion',
+    slug: 'regularizacion-contable-y-tributaria',
     title: 'Regularización contable y tributaria',
     shortTitle: 'Regularización',
     icon: 'document',
@@ -57,6 +64,7 @@ export const serviceCatalog: CatalogService[] = [
   },
   {
     id: 'erp',
+    slug: 'consultoria-sistemas-erp',
     title: 'Consultoría en sistemas de gestión contable (ERP)',
     shortTitle: 'Sistemas ERP',
     icon: 'screen',
@@ -66,6 +74,7 @@ export const serviceCatalog: CatalogService[] = [
   },
   {
     id: 'diagnostico',
+    slug: 'diagnostico-contable-y-tributario',
     title: 'Diagnóstico contable y tributario',
     shortTitle: 'Diagnóstico gratuito',
     icon: 'check',
