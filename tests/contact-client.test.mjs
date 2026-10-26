@@ -4,7 +4,7 @@ import { runInNewContext } from 'node:vm';
 import { test } from 'node:test';
 
 const source = readFileSync(new URL('../src/scripts/contact-form.js', import.meta.url), 'utf8');
-function browser(fetcher) {
+function browser(fetcher, page = {}) {
   const listeners = {}, state = { renders: 0, resets: 0 }, status = { textContent: '' };
   const button = { disabled: true, textContent: 'Enviar solicitud' };
   const values = { name: 'Ana', company: 'Empresa', email: 'ana@example.com', service: 'Auditoría', message: 'Consulta', website: '' };
@@ -14,9 +14,10 @@ function browser(fetcher) {
     reset() { state.cleared = true; } };
   const turnstile = { render(selector, options) { assert.equal(selector, '#contact-verification'); state.options = options; state.renders++; return 'widget'; },
     reset() { state.resets++; } };
-  const context = { window: { turnstile }, document: { querySelector: (id) => id === '#diagnostic-form' ? form : status },
+  const context = { window: { turnstile, location: { origin: 'https://firma.pe', pathname: '/' } },
+    document: { referrer: page.referrer ?? '', querySelector: (id) => id === '#diagnostic-form' ? form : status },
     FormData: class { constructor() {} entries() { return Object.entries(values); } },
-    crypto, AbortSignal, fetch: fetcher, JSON, Array, Object };
+    crypto, AbortSignal, fetch: fetcher, JSON, Array, Object, URL };
   runInNewContext(source, context);
   context.window.jjContactReady();
   const submit = () => listeners.submit({ preventDefault() {} });
@@ -58,6 +59,15 @@ test('client preserves fields and stable submission identity across uncertain fa
   b.state.options.callback('second-token'); await b.submit();
   assert.equal(bodies[0].requestId, bodies[1].requestId);
   assert.notEqual(bodies[0].token, bodies[1].token);
+});
+
+test('client reports only a same-origin referring page as the source of the request', async () => {
+  const sources = [];
+  for (const referrer of ['https://firma.pe/blog/mi-articulo/', 'https://firma.pe/', 'https://google.com/search?q=auditoria', 'not a url', '']) {
+    const b = browser(async (_url, options) => { sources.push(JSON.parse(options.body).source); return { ok: true, json: async () => ({ ok: true }) }; }, { referrer });
+    b.state.options.callback('token'); await b.submit();
+  }
+  assert.deepEqual(sources, ['/blog/mi-articulo/', '', '', '', '']);
 });
 
 test('expired challenges and rejected submissions do not show success', async () => {

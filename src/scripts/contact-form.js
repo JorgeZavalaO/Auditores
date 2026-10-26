@@ -5,6 +5,13 @@
   const button = form.querySelector('button[type="submit"]');
   let token = '', widget, busy = false, signature = '', requestId = '';
   const ready = (value = '') => { token = value; button.disabled = busy || !token; };
+  // Same-origin page that sent the visitor here (for example an article), so leads can be traced to content.
+  const sourcePage = () => {
+    try {
+      const from = new URL(document.referrer);
+      return from.origin === window.location.origin && from.pathname !== window.location.pathname ? from.pathname : '';
+    } catch { return ''; }
+  };
   window.jjContactReady = () => {
     widget = window.turnstile.render('#contact-verification', {
       sitekey: form.dataset.sitekey, action: 'contact', language: 'es',
@@ -28,7 +35,7 @@
       const response = await fetch('/api/contact', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         signal: AbortSignal.timeout(25000),
-        body: JSON.stringify({ ...data, token, requestId }),
+        body: JSON.stringify({ ...data, token, requestId, source: sourcePage() }),
       });
       const result = await response.json();
       if (!response.ok || result.ok !== true) {

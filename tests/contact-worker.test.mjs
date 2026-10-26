@@ -47,6 +47,29 @@ test('accepted request verifies Turnstile then sends all three fixed recipients 
   assert.ok(f.calls[1].options.headers['Idempotency-Key']);
 });
 
+test('an optional source page is reported to the recipients and absent when not sent', async () => {
+  const f = fixture();
+  await f.worker.fetch(f.request(), f.env);
+  assert.doesNotMatch(f.calls[1].body.text, /Página de origen/);
+  const g = fixture();
+  assert.equal((await g.worker.fetch(g.request({ ...g.data, source: '/blog/mi-articulo/' }), g.env)).status, 200);
+  assert.ok(g.calls[1].body.text.includes('Servicio: ' + g.data.service + '\nPágina de origen: /blog/mi-articulo/\n\n' + g.data.message));
+  const h = fixture();
+  assert.equal((await h.worker.fetch(h.request({ ...h.data, source: '' }), h.env)).status, 200);
+  assert.doesNotMatch(h.calls[1].body.text, /Página de origen/);
+});
+
+test('an unsafe source page is dropped and never reaches the email, while a non-string source is rejected', async () => {
+  for (const source of ['/blog/x\nBcc: victim@example.com', 'https://evil.test/', '/Blog/', '/blog/<b>/', '//evil.test/', '/' + 'a'.repeat(120) + '/']) {
+    const f = fixture();
+    assert.equal((await f.worker.fetch(f.request({ ...f.data, source }), f.env)).status, 200, source);
+    assert.doesNotMatch(f.calls[1].body.text, /Página de origen|evil|victim/);
+  }
+  const f = fixture();
+  assert.equal((await f.worker.fetch(f.request({ ...f.data, source: 42 }), f.env)).status, 422);
+  assert.equal(f.calls.length, 0);
+});
+
 test('disabled or incomplete configuration fails closed without outbound requests', async () => {
   for (const key of ['CONTACT_ENABLED', 'CONTACT_ORIGIN', 'RESEND_FROM', 'RESEND_API_KEY',
     'TURNSTILE_SECRET_KEY', 'CONTACT_IP_LIMITER', 'CONTACT_GLOBAL_LIMITER']) {
