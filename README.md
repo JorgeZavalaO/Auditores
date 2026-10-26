@@ -1,12 +1,15 @@
 # J&J CONSULTORES Y AUDITORES
 
-Static, responsive Astro website for the confirmed Peruvian accounting and auditing firm. The selected design is now the primary site, with only three HTML routes:
+Static, responsive Astro website for the confirmed Peruvian accounting and auditing firm. The selected design is now the primary site: three institutional pages plus a blog.
 
 | Route | Purpose |
 | --- | --- |
 | `/` | Commercial home, service overview and contact form |
 | `/nosotros/` | Company background, mission, vision, eight values and CEO |
 | `/servicios/` | Complete Word-based service portfolio and free diagnostic |
+| `/blog/` | Index of published articles |
+| `/blog/<slug>/` | One article per Markdown file in `src/content/blog/` (see [the authoring guide](docs/blog-authoring.md)) |
+| `/404.html` | Branded `noindex` page served for missing URLs |
 
 The previous demo URLs are removed rather than published as competing pages. Navigation, breadcrumbs and contact actions use the primary routes. This local promotion does not deploy the website or enable indexing automatically.
 
@@ -23,7 +26,7 @@ npm run build
 npm run preview
 ```
 
-Open Astro's printed local URL. `npm test` uses Node's built-in runner and builds separate preview and launch-ready fixtures under `.astro/test-builds/`; fixture domains are not accessed or deployed. Checks cover the three-page route set, internal links and fragments, unique metadata, local assets, contact placement, the carousel, source-based company facts, CEO content and publication safeguards.
+Open Astro's printed local URL. `npm test` uses Node's built-in runner and builds separate preview and launch-ready fixtures under `.astro/test-builds/`; fixture domains are not accessed or deployed. Checks cover the page set (articles are discovered from `src/content/blog/`, so publishing one needs no test edit), internal links and fragments, unique metadata, sitemap/`llms.txt`/feed agreement, local assets, contact placement, the carousel, source-based company facts, CEO content and publication safeguards.
 
 ## Content and components
 
@@ -35,10 +38,13 @@ Open Astro's printed local URL. `npm test` uses Node's built-in runner and build
 - `src/components/ServicesPage.astro` and `ServiceCatalog.astro`: selected services design and reusable detailed catalog.
 - `src/components/Header.astro`, `Footer.astro`, `Contact.astro`: navigation, consistent contact channels and safe form preview.
 - `src/layouts/BaseLayout.astro`: shared language, per-page canonical/social URLs and one consistent business identity.
+- `src/content.config.ts` and `src/content/blog/*.md`: the blog collection and its editorial schema (`pillar` must be a `serviceCatalog` id).
+- `src/data/blog.ts`, `blog-utils.mjs`, `llms.mjs`: article queries, pure helpers shared with tests, and the `llms.txt` generator.
+- `src/components/BlogIndexPage.astro`, `ArticlePage.astro`, `PostCard.astro`, `Breadcrumbs.astro`: blog presentation.
 - `src/styles/global.css`: visual tokens and responsive layouts; primary color `#0A1267`.
 - `config/site.mjs`: domain validation and explicit launch gate.
 
-Keep `src/pages/index.astro`, `src/pages/nosotros/index.astro`, `src/pages/servicios/index.astro` and `src/pages/robots.txt.ts`: these files define the public routes and crawler policy. Edit page composition in the imported components, shared content in `src/data/`, and styles in `src/styles/global.css` or the component's own style block. Do not delete route entries or edit generated `dist/` files to update content.
+Keep `src/pages/index.astro`, `src/pages/nosotros/index.astro`, `src/pages/servicios/index.astro`, `src/pages/blog/`, `src/pages/404.astro`, `src/pages/robots.txt.ts`, `src/pages/llms.txt.ts` and `src/pages/[feed].xml.ts`: these files define the public routes and crawler policy. `llms.txt` is generated; do not add a static `public/llms.txt`. Edit page composition in the imported components, shared content in `src/data/`, and styles in `src/styles/global.css` or the component's own style block. Do not delete route entries or edit generated `dist/` files to update content.
 
 The supplied Word, reference image, original logos and photographs remain unchanged. The partners' experience is not represented as the firm's age; no founding date, address, credentials, reviews or testimonials were invented. The CEO profile uses the supplied portrait of Jorge Luis Zavala Félix. Other illustrative photographs are identified as such.
 
@@ -62,7 +68,7 @@ Without JavaScript, logos remain visible as a static grid. After enhancement, mo
 | Services | Service scope, deliverables and the complete portfolio |
 | About | Company identity, professional experience, values and leadership |
 
-Each page has a unique title and description, one H1 and descriptive local imagery. Launch-ready output has a self-referencing canonical and social page URL for each route, a three-page sitemap and consistent `ProfessionalService` identity/contact data. Pages do not canonicalize to the home page. No duplicate demo pages are emitted.
+Each page has a unique title and description, one H1 and descriptive local imagery. Launch-ready output has a self-referencing canonical and social page URL for each route, a sitemap of every published page (articles carry their own truthful `lastmod`), an RSS feed at `/rss.xml` and consistent `ProfessionalService` identity/contact data. Articles add `BlogPosting` and `BreadcrumbList` structured data. Pages do not canonicalize to the home page. No duplicate demo pages are emitted.
 
 ### Audience and editorial scope
 
