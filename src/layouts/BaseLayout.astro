@@ -10,10 +10,23 @@ import { resolveSite } from '../../config/site.mjs';
 import { getImage } from 'astro:assets';
 import socialPhoto from '../../img/Reunion-con-JZFv6.png';
 
-interface Props { demo?: boolean; title?: string; description?: string; siteName?: string; favicon?: string; }
-const { demo = false, title = company.title, description = company.description, siteName = company.name, favicon = '/jj-favicon.svg' } = Astro.props;
+interface StructuredDataContext { origin: string; url: string; businessId: string; imageUrl?: string; }
+interface Props {
+  demo?: boolean;
+  /** Keeps utility pages (for example the 404) out of search results even in a launch build. */
+  noindex?: boolean;
+  title?: string;
+  description?: string;
+  siteName?: string;
+  favicon?: string;
+  ogType?: 'website' | 'article';
+  article?: { publishedTime: Date; modifiedTime?: Date; section?: string };
+  /** Page-specific schema.org nodes; only called for indexable launch builds. */
+  structuredData?: (context: StructuredDataContext) => Record<string, unknown>[];
+}
+const { demo = false, noindex = false, title = company.title, description = company.description, siteName = company.name, favicon = '/jj-favicon.svg', ogType = 'website', article, structuredData } = Astro.props;
 const deployment = resolveSite({ SITE_URL: Astro.site?.origin, PUBLIC_LAUNCH_READY: import.meta.env.PUBLIC_LAUNCH_READY });
-const indexable = deployment.indexable && !demo;
+const indexable = deployment.indexable && !demo && !noindex;
 const businessUrl = deployment.origin ? new URL('/', deployment.origin).href : undefined;
 const canonical = indexable ? new URL(Astro.url.pathname, deployment.origin).href : undefined;
 const socialImage = await getImage({ src: socialPhoto, width: 1200, height: 630, format: 'webp', fit: 'cover' });
@@ -35,6 +48,10 @@ const schema = canonical ? {
     itemListElement: featuredServices.map((service) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: service.title, description: service.description } })),
   },
 } : undefined;
+const pageNodes = canonical && deployment.origin && structuredData
+  ? structuredData({ origin: deployment.origin, url: canonical, businessId: `${businessUrl}#business`, imageUrl: absoluteImage })
+  : [];
+const pageSchema = pageNodes.length ? { '@context': 'https://schema.org', '@graph': pageNodes } : undefined;
 ---
 <!doctype html>
 <html lang="es-PE">
@@ -47,7 +64,7 @@ const schema = canonical ? {
     <meta name="theme-color" content="#0A1267" />
     {canonical && <link rel="canonical" href={canonical} />}
     <link rel="icon" type="image/svg+xml" href={favicon} />
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={ogType} />
     <meta property="og:locale" content="es_PE" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
@@ -61,7 +78,11 @@ const schema = canonical ? {
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     {absoluteImage && <meta name="twitter:image" content={absoluteImage} />}
+    {article && <meta property="article:published_time" content={article.publishedTime.toISOString()} />}
+    {article?.modifiedTime && <meta property="article:modified_time" content={article.modifiedTime.toISOString()} />}
+    {article?.section && <meta property="article:section" content={article.section} />}
     {schema && <script type="application/ld+json" set:html={JSON.stringify(schema).replace(/</g, '\\u003c')} />}
+    {pageSchema && <script type="application/ld+json" set:html={JSON.stringify(pageSchema).replace(/</g, '\\u003c')} />}
   </head>
   <body><a href="#contenido" class="skip-link">Saltar al contenido</a><slot /></body>
 </html>
