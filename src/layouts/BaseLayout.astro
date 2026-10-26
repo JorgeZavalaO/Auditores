@@ -52,6 +52,7 @@ const pageNodes = canonical && deployment.origin && structuredData
   ? structuredData({ origin: deployment.origin, url: canonical, businessId: `${businessUrl}#business`, imageUrl: absoluteImage })
   : [];
 const pageSchema = pageNodes.length ? { '@context': 'https://schema.org', '@graph': pageNodes } : undefined;
+const feedUrl = canonical && deployment.origin ? new URL('/rss.xml', deployment.origin).href : undefined;
 ---
 <!doctype html>
 <html lang="es-PE">
@@ -64,6 +65,7 @@ const pageSchema = pageNodes.length ? { '@context': 'https://schema.org', '@grap
     <meta name="theme-color" content="#0A1267" />
     {canonical && <link rel="canonical" href={canonical} />}
     <link rel="icon" type="image/svg+xml" href={favicon} />
+    {feedUrl && <link rel="alternate" type="application/rss+xml" title={`${siteName} · Blog`} href={feedUrl} />}
     <meta property="og:type" content={ogType} />
     <meta property="og:locale" content="es_PE" />
     <meta property="og:title" content={title} />

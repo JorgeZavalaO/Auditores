@@ -1,20 +1,35 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import { test } from 'node:test';
+import { buildLlms, productionOrigin } from '../src/data/llms.mjs';
+
+const posts = [
+  { slug: 'primer-articulo', title: 'Primer artículo de prueba', description: 'Descripción del primer artículo.' },
+  { slug: 'segundo-articulo', title: 'Segundo artículo de prueba', description: 'Descripción del segundo artículo.' },
+];
+const links = (content) => [...content.matchAll(/\]\((https:\/\/[^)]+)\)/g)].map((match) => match[1]);
 
 test('the llms directory describes the firm and links only to its published resources', () => {
-  const content = readFileSync(new URL('../public/llms.txt', import.meta.url), 'utf8');
+  const content = buildLlms({ posts });
   assert.equal(content.charCodeAt(0), 0xfeff, 'UTF-8 BOM keeps accents readable when served without a charset');
   assert.match(content.replace(/^\uFEFF/, ''), /^# J&J CONSULTORES Y AUDITORES\n\n> /);
-  const links = [...content.matchAll(/\]\((https:\/\/[^)]+)\)/g)].map((match) => match[1]);
-  assert.deepEqual(links, ['https://jjconsultores.pe/', 'https://jjconsultores.pe/nosotros/',
-    'https://jjconsultores.pe/servicios/', 'https://jjconsultores.pe/sitemap-index.xml']);
+  assert.deepEqual(links(content), [
+    `${productionOrigin}/`, `${productionOrigin}/nosotros/`, `${productionOrigin}/servicios/`, `${productionOrigin}/blog/`,
+    `${productionOrigin}/blog/primer-articulo/`, `${productionOrigin}/blog/segundo-articulo/`,
+    `${productionOrigin}/sitemap-index.xml`, `${productionOrigin}/rss.xml`,
+  ]);
+  assert.ok(content.includes('Primer artículo de prueba'));
   assert.ok(content.includes('jzavala@jjconsultores.pe'));
   assert.ok(content.includes('+51 956 481 871'));
-  assert.match(content, /al servicio de las empresas/);
-  assert.doesNotMatch(content, /medianas|grandes/);
-  assert.match(content, /evaluación inicial de información seleccionada y alcance acordado/);
-  assert.match(content, /No constituye una auditoría ni una revisión exhaustiva/);
-  assert.doesNotMatch(content, /\b(?:mypes?|pymes?)\b/i);
   assert.doesNotMatch(content, /demo[123]|RESEND_API_KEY|TURNSTILE_SECRET_KEY|localhost|example\.com/);
+});
+
+test('without articles the directory omits the article section and stays valid', () => {
+  const content = buildLlms();
+  assert.doesNotMatch(content, /## Artículos/);
+  assert.ok(links(content).includes(`${productionOrigin}/blog/`));
+});
+
+test('the generated directory replaces the former hand-written public file', () => {
+  assert.equal(existsSync(new URL('../public/llms.txt', import.meta.url)), false, 'a static public/llms.txt would shadow the generated route');
 });

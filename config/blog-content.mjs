@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 /** Read top-level scalar fields from a Markdown front matter block. */
@@ -15,6 +15,7 @@ export function parseFrontmatter(source) {
 
 /** List blog posts straight from disk so Node-only code (config, tests) shares the Astro collection's source of truth. */
 export function readBlogPosts(directory) {
+  if (!existsSync(directory)) return [];
   return readdirSync(directory, { withFileTypes: true })
     .filter((entry) => entry.isFile() && entry.name.endsWith('.md') && !entry.name.startsWith('_'))
     .map((entry) => {

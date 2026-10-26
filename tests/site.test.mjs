@@ -5,13 +5,15 @@ import { spawnSync } from 'node:child_process';
 import { test } from 'node:test';
 import { resolveSite } from '../config/site.mjs';
 import { publishedPosts, readBlogPosts } from '../config/blog-content.mjs';
+import { buildLlms } from '../src/data/llms.mjs';
 import { output as packageOutput, routes, srcsetCandidates, validatePayload } from '../scripts/package-pages-preview.mjs';
 
 const root = resolve(import.meta.dirname, '..');
 const cli = join(root, 'node_modules', 'astro', 'bin', 'astro.mjs');
 const pagePaths = ['/', '/nosotros/', '/servicios/'];
 // Articles come from the content directory, so publishing one never requires editing this test.
-const articles = publishedPosts(readBlogPosts(join(root, 'src/content/blog')));
+const allPosts = readBlogPosts(join(root, 'src/content/blog'));
+const articles = publishedPosts(allPosts);
 const blogPaths = ['/blog/', ...articles.map((post) => `/blog/${post.slug}/`)];
 const expectedHtml = [...pagePaths, ...blogPaths].map((path) => `${path.slice(1)}index.html`).sort();
 const email = 'jzavala@jjconsultores.pe';
@@ -270,6 +272,8 @@ test('the primary site preserves all three selected pages and safe preview behav
   }
   assert.equal(readFileSync(join(output, 'robots.txt'), 'utf8'), 'User-agent: *\nDisallow: /\n');
   assert.equal(existsSync(join(output, 'sitemap-index.xml')), false);
+  assert.equal(existsSync(join(output, 'rss.xml')), false, 'previews publish no feed');
+  for (const html of [...pages.values(), ...blog.values()]) assert.doesNotMatch(html, /rel="alternate"/);
 });
 
 test('launch-ready metadata gives each primary page its own canonical and shares the confirmed business identity', () => {
@@ -306,9 +310,31 @@ test('launch-ready metadata gives each primary page its own canonical and shares
   }
   assert.match(readFileSync(join(output, 'robots.txt'), 'utf8'), /Allow: \/\nSitemap: https:\/\/firma\.pe\/sitemap-index\.xml/);
   const sitemap = readFileSync(join(output, 'sitemap-0.xml'), 'utf8');
-  assert.deepEqual([...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map((match) => match[1]).sort(), pagePaths.map((path) => `${domain}${path}`).sort());
-  assert.doesNotMatch(sitemap, /demo[123]/);
-  assert.deepEqual(readFileSync(join(output, 'llms.txt')), readFileSync(join(root, 'public', 'llms.txt')));
+  const published = [...pagePaths, ...blogPaths];
+  assert.deepEqual([...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map((match) => match[1]).sort(), published.map((path) => `${domain}${path}`).sort());
+  assert.doesNotMatch(sitemap, /demo[123]|\/404\//);
+  for (const post of articles) {
+    const entry = sitemap.match(new RegExp(`<url><loc>${domain}/blog/${post.slug}/</loc>(.*?)</url>`))?.[1];
+    assert.ok(entry?.includes(`<lastmod>${new Date(post.data.updatedDate || post.data.pubDate).toISOString()}</lastmod>`), `${post.slug}: truthful lastmod`);
+  }
+  for (const draft of allPosts.filter((post) => post.draft)) {
+    assert.equal(htmlFiles(output).some((file) => file.includes(draft.slug)), false, `${draft.slug}: drafts never reach the output`);
+  }
+  const llms = readFileSync(join(output, 'llms.txt'));
+  assert.deepEqual(llms, Buffer.from(buildLlms({ posts: articles.map((post) => ({ slug: post.slug, title: post.data.title, description: post.data.description })) })));
+  const llmsPaths = [...llms.toString('utf8').matchAll(/\]\(https:\/\/jjconsultores\.pe(\/[^)]*)\)/g)].map((match) => match[1]).filter((path) => !path.endsWith('.xml'));
+  assert.deepEqual(llmsPaths.sort(), [...published].sort(), 'llms.txt lists exactly what the sitemap publishes');
+  const rss = readFileSync(join(output, 'rss.xml'), 'utf8');
+  assert.match(rss, /^<\?xml version="1.0" encoding="UTF-8"\?>\n<rss version="2.0"/);
+  assert.doesNotMatch(rss, /&(?!amp;|lt;|gt;|quot;)/, 'feed text is escaped');
+  assert.equal((rss.match(/<item>/g) || []).length, articles.length);
+  for (const post of articles) {
+    assert.ok(rss.includes(`<link>${domain}/blog/${post.slug}/</link>`), post.slug);
+    assert.ok(rss.includes(`<guid isPermaLink="true">${domain}/blog/${post.slug}/</guid>`), post.slug);
+  }
+  for (const [path, html] of [...pages, ...blog]) {
+    assert.ok(html.includes(`<link rel="alternate" type="application/rss+xml" title="J&amp;J CONSULTORES Y AUDITORES · Blog" href="${domain}/rss.xml">`), `${path}: feed discovery`);
+  }
 });
 
 test('approval packaging exports only the generated pages and cannot inherit launch indexing', async () => {

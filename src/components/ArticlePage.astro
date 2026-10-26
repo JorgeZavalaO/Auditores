@@ -8,7 +8,7 @@ import PostCard from './PostCard.astro';
 import Icon from './Icon.astro';
 import { company } from '../data/site';
 import { pillarLabel, type BlogPost } from '../data/blog';
-import { blogPath, defaultAuthor, formatPostDate, relatedPosts } from '../data/blog-utils.mjs';
+import { defaultAuthor, formatPostDate, relatedPosts } from '../data/blog-utils.mjs';
 interface Props { post: BlogPost; posts: BlogPost[]; headings: MarkdownHeading[]; }
 const { post, posts, headings } = Astro.props;
 const { title, description, pubDate, updatedDate, pillar, author, reviewedBy, sources } = post.data;

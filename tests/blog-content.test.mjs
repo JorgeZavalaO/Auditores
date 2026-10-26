@@ -11,7 +11,7 @@ const posts = readBlogPosts(blogDirectory);
 const serviceIds = [...readFileSync(join(root, 'src/data/serviceCatalog.ts'), 'utf8').matchAll(/id: '([^']+)'/g)].map((match) => match[1]);
 
 test('front matter parser reads scalar fields and tolerates BOM, CRLF and quotes', () => {
-  const source = '﻿---\r\ntitle: "Hola: mundo"\r\ndraft: true\r\nsources:\r\n  - label: x\r\n---\r\nBody';
+  const source = '\uFEFF---\r\ntitle: "Hola: mundo"\r\ndraft: true\r\nsources:\r\n  - label: x\r\n---\r\nBody';
   assert.deepEqual(parseFrontmatter(source), { title: 'Hola: mundo', draft: 'true', sources: '' });
   assert.deepEqual(parseFrontmatter('No front matter'), {});
 });
