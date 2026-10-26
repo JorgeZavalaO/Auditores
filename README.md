@@ -7,6 +7,7 @@ Static, responsive Astro website for the confirmed Peruvian accounting and audit
 | `/` | Commercial home, service overview and contact form |
 | `/nosotros/` | Company background, mission, vision, eight values and CEO |
 | `/servicios/` | Complete Word-based service portfolio and free diagnostic |
+| `/servicios/<slug>/` | One page per service (six services and the free diagnostic), generated from `src/data/serviceCatalog.ts` |
 | `/blog/` | Index of published articles |
 | `/blog/<slug>/` | One article per Markdown file in `src/content/blog/` (see [the authoring guide](docs/blog-authoring.md)) |
 | `/404.html` | Branded `noindex` page served for missing URLs |
@@ -38,13 +39,14 @@ Open Astro's printed local URL. `npm test` uses Node's built-in runner and build
 - `src/components/ServicesPage.astro` and `ServiceCatalog.astro`: selected services design and reusable detailed catalog.
 - `src/components/Header.astro`, `Footer.astro`, `Contact.astro`: navigation, consistent contact channels and safe form preview.
 - `src/layouts/BaseLayout.astro`: shared language, per-page canonical/social URLs and one consistent business identity.
+- `src/data/serviceDetails.mjs` and `src/components/ServiceDetailPage.astro`: search metadata, situations and answers for each service page; a new service needs an entry here and in `serviceCatalog.ts` (with its `slug`). The roadmap lives in [`docs/seo-expansion-plan.md`](docs/seo-expansion-plan.md).
 - `src/content.config.ts` and `src/content/blog/*.md`: the blog collection and its editorial schema (`pillar` must be a `serviceCatalog` id).
 - `src/data/blog.ts`, `blog-utils.mjs`, `llms.mjs`: article queries, pure helpers shared with tests, and the `llms.txt` generator.
 - `src/components/BlogIndexPage.astro`, `ArticlePage.astro`, `PostCard.astro`, `Breadcrumbs.astro`: blog presentation.
 - `src/styles/global.css`: visual tokens and responsive layouts; primary color `#0A1267`.
 - `config/site.mjs`: domain validation and explicit launch gate.
 
-Keep `src/pages/index.astro`, `src/pages/nosotros/index.astro`, `src/pages/servicios/index.astro`, `src/pages/blog/`, `src/pages/404.astro`, `src/pages/robots.txt.ts`, `src/pages/llms.txt.ts` and `src/pages/[feed].xml.ts`: these files define the public routes and crawler policy. `llms.txt` is generated; do not add a static `public/llms.txt`. Edit page composition in the imported components, shared content in `src/data/`, and styles in `src/styles/global.css` or the component's own style block. Do not delete route entries or edit generated `dist/` files to update content.
+Keep `src/pages/index.astro`, `src/pages/nosotros/index.astro`, `src/pages/servicios/` (index and `[slug].astro`), `src/pages/blog/`, `src/pages/404.astro`, `src/pages/robots.txt.ts`, `src/pages/llms.txt.ts` and `src/pages/[feed].xml.ts`: these files define the public routes and crawler policy. `llms.txt` is generated; do not add a static `public/llms.txt`. Edit page composition in the imported components, shared content in `src/data/`, and styles in `src/styles/global.css` or the component's own style block. Do not delete route entries or edit generated `dist/` files to update content.
 
 The supplied Word, reference image, original logos and photographs remain unchanged. The partners' experience is not represented as the firm's age; no founding date, address, credentials, reviews or testimonials were invented. The CEO profile uses the supplied portrait of Jorge Luis Zavala Félix. Other illustrative photographs are identified as such.
 
