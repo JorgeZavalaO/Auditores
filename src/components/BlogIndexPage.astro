@@ -1,0 +1,59 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from './Header.astro';
+import Footer from './Footer.astro';
+import Breadcrumbs from './Breadcrumbs.astro';
+import PostCard from './PostCard.astro';
+import { company } from '../data/site';
+import { getPublishedPosts } from '../data/blog';
+const home = '/';
+const posts = await getPublishedPosts();
+const title = 'Blog de auditoría y gestión contable para empresas | J&J';
+const description = 'Guías prácticas de auditoría, contabilidad, planillas y control interno para empresas en Perú, escritas por el equipo de J&J.';
+const structuredData = ({ origin, url, businessId }: { origin: string; url: string; businessId: string }) => [
+  { '@type': 'BreadcrumbList', itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Inicio', item: new URL('/', origin).href },
+    { '@type': 'ListItem', position: 2, name: 'Blog' },
+  ] },
+  { '@type': 'Blog', '@id': `${url}#blog`, name: `Blog de ${company.name}`, description, url, inLanguage: 'es-PE', publisher: { '@id': businessId } },
+];
+---
+<BaseLayout title={title} description={description} siteName={company.name} structuredData={structuredData}>
+  <Header servicesHref="/servicios/" aboutHref="/nosotros/" homeHref={home} anchorBase={home} blogCurrent />
+  <main id="contenido" class="blog-index">
+    <section class="bi-hero">
+      <div class="bi-container">
+        <Breadcrumbs items={[{ label: 'Inicio', href: home }, { label: 'Blog' }]} />
+        <span class="bi-eyebrow">BLOG</span>
+        <h1>Información clara para decidir con criterio.</h1>
+        <p>Guías de auditoría, contabilidad, planillas y control interno para las empresas del Perú. Contenido informativo: cada caso requiere evaluar su propia información.</p>
+      </div>
+    </section>
+    <section class="bi-list" aria-label="Artículos">
+      <div class="bi-container">
+        {posts.length
+          ? <div class="bi-grid">{posts.map((post) => <PostCard post={post} />)}</div>
+          : <p class="bi-empty">Estamos preparando los primeros artículos.</p>}
+      </div>
+    </section>
+  </main>
+  <Footer servicesHref="/servicios/" aboutHref="/nosotros/" homeHref={home} anchorBase={home} />
+</BaseLayout>
+<style>
+  .blog-index { color: #141a38; }
+  .bi-container { width: min(1160px, calc(100% - 80px)); margin-inline: auto; }
+  .bi-hero { background: #f4f6fb; padding: 30px 0 70px; }
+  .bi-eyebrow { display: block; color: #0a1267; font-size: 10px; font-weight: 800; letter-spacing: .12em; }
+  h1 { font-size: clamp(34px, 4.2vw, 52px); letter-spacing: -2px; line-height: 1.15; color: #0a1267; margin: 22px 0 0; max-width: 760px; }
+  .bi-hero p { font-size: 16px; line-height: 1.9; max-width: 680px; margin-top: 24px; }
+  .bi-list { padding-block: 70px 90px; }
+  .bi-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 26px; }
+  .bi-empty { font-size: 15px; }
+  @media (max-width: 700px) {
+    .bi-container { width: calc(100% - 40px); }
+    .bi-hero { padding-bottom: 50px; }
+    h1 { letter-spacing: -1px; }
+    .bi-list { padding-block: 45px 60px; }
+    .bi-grid { grid-template-columns: 1fr; }
+  }
+</style>

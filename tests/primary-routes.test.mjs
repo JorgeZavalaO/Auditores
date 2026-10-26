@@ -14,16 +14,20 @@ function htmlSources(directory) {
   }).sort();
 }
 
-test('the public site has only the selected home, about and services page sources', () => {
-  assert.deepEqual(htmlSources(pages), ['index.astro', 'nosotros/index.astro', 'servicios/index.astro']);
+test('the public site has only the selected page templates; articles come from content, not new templates', () => {
+  assert.deepEqual(htmlSources(pages), ['blog/[slug].astro', 'blog/index.astro', 'index.astro', 'nosotros/index.astro', 'servicios/index.astro']);
 });
 
-test('the preview package accepts the three primary routes and rejects every old demo route', () => {
-  assert.deepEqual(routes, ['index.html', 'nosotros/index.html', 'servicios/index.html']);
+test('the preview package accepts the primary routes and blog articles and rejects every old demo route', () => {
+  assert.deepEqual(routes, ['index.html', 'nosotros/index.html', 'servicios/index.html', 'blog/index.html']);
   for (const demo of [1, 2, 3]) {
     for (const suffix of ['index.html', 'nosotros/index.html', 'servicios/index.html']) {
       assert.equal(allowedFile(`demo${demo}/${suffix}`), false);
     }
+  }
+  assert.equal(allowedFile('blog/mi-articulo/index.html'), true);
+  for (const file of ['blog/Mi-Articulo/index.html', 'blog/a/b/index.html', 'blog//index.html', 'blog/-x/index.html', 'blog/x/other.html', 'blog/x/index.html.map']) {
+    assert.equal(allowedFile(file), false, file);
   }
 });
 

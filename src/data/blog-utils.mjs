@@ -1,3 +1,6 @@
+/** Posts signed by the firm itself; a named author must be approved by that person. */
+export const defaultAuthor = 'Equipo J&J';
+
 /** Newest first. */
 export const byNewest = (a, b) => b.data.pubDate - a.data.pubDate;
 

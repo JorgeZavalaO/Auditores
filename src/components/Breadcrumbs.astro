@@ -1,0 +1,17 @@
+---
+interface Props { items: { label: string; href?: string }[]; }
+const { items } = Astro.props;
+---
+<nav class="breadcrumbs" aria-label="Ruta de navegación">
+  {items.map((item, index) => (
+    <>
+      {index > 0 && <span aria-hidden="true">/</span>}
+      {item.href ? <a href={item.href}>{item.label}</a> : <span aria-current="page">{item.label}</span>}
+    </>
+  ))}
+</nav>
+<style>
+  .breadcrumbs { display: flex; flex-wrap: wrap; gap: 4px 15px; color: #5d657d; font-size: 12px; margin-bottom: 38px; }
+  .breadcrumbs a { text-decoration: underline; text-underline-offset: 4px; }
+  .breadcrumbs a:focus-visible { outline: 2px solid #0a1267; outline-offset: 3px; }
+</style>

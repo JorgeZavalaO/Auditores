@@ -29,6 +29,7 @@ export const navigation = [
   { label: 'Nosotros', href: '#nosotros' },
   { label: 'Metodología', href: '#metodologia' },
   { label: 'Preguntas', href: '#preguntas' },
+  { label: 'Blog', href: '/blog/' },
 ];
 
 export const clients = [

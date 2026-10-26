@@ -6,7 +6,10 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 // Usage: node scripts/package-pages-preview.mjs
 // Publish only the reported .astro/pages-preview payload, never this source tree.
 export const prefix = '/auditores-preview/';
-export const routes = ['index.html', 'nosotros/index.html', 'servicios/index.html'];
+// Routes every preview must contain. Blog articles are discovered, but only under /blog/<slug>/.
+export const routes = ['index.html', 'nosotros/index.html', 'servicios/index.html', 'blog/index.html'];
+const articleRoute = /^blog\/[a-z0-9]+(?:-[a-z0-9]+)*\/index\.html$/;
+const isPage = file => routes.includes(file) || articleRoute.test(file);
 const root = fileURLToPath(new URL('../', import.meta.url));
 export const output = path.join(root, '.astro', 'pages-preview');
 const origin = 'https://jorgezavalao.github.io';
@@ -75,7 +78,7 @@ async function walk(directory) {
 }
 
 export function allowedFile(file) {
-  return routes.includes(file) || ['favicon.svg', 'jj-favicon.svg', 'robots.txt', '.nojekyll', 'README.md'].includes(file)
+  return isPage(file) || ['favicon.svg', 'jj-favicon.svg', 'robots.txt', '.nojekyll', 'README.md'].includes(file)
     || /^_astro\/[\w.-]+\.(?:css|js|webp|woff2?)$/.test(file);
 }
 
@@ -88,6 +91,8 @@ export async function validatePayload(directory) {
   const pages = new Map();
   for (const route of routes) {
     if (!names.includes(route)) throw new Error(`Missing preview route: ${route}`);
+  }
+  for (const route of names.filter(isPage)) {
     const html = await readFile(path.join(directory, route), 'utf8');
     const robots = [...html.matchAll(/<meta\b[^>]*>/gi)].filter(([tag]) =>
       /\bname=["']robots["']/i.test(tag));
@@ -149,7 +154,7 @@ export async function validatePayload(directory) {
 
 export async function packagePayload(directory) {
   // The production directory must not be advertised by approval-only exports.
-  await rm(path.join(directory, 'llms.txt'), { force: true });
+  for (const file of ['llms.txt', 'rss.xml']) await rm(path.join(directory, file), { force: true });
   for (const file of await walk(directory)) {
     const extension = path.extname(file);
     if (['.html', '.css'].includes(extension)) {
@@ -159,7 +164,7 @@ export async function packagePayload(directory) {
   await writeFile(path.join(directory, '.nojekyll'), '');
   // Project-subpath robots is not authoritative for github.io; every page has noindex.
   await writeFile(path.join(directory, 'robots.txt'), 'User-agent: *\nAllow: /\n');
-  await writeFile(path.join(directory, 'README.md'), '# Approval preview\n\nGenerated J&J CONSULTORES Y AUDITORES website for design testing and approval only.\n\nRoutes: /, /nosotros/, /servicios/. All pages request noindex, nofollow. Public access is not restricted.\nThe supplied contact email and phone are used throughout. The contact form does not send messages.\n\nGitHub Pages: deploy the main branch root, without Jekyll.\n');
+  await writeFile(path.join(directory, 'README.md'), '# Approval preview\n\nGenerated J&J CONSULTORES Y AUDITORES website for design testing and approval only.\n\nRoutes: /, /nosotros/, /servicios/, /blog/ and each published article. All pages request noindex, nofollow. Public access is not restricted.\nThe supplied contact email and phone are used throughout. The contact form does not send messages.\n\nGitHub Pages: deploy the main branch root, without Jekyll.\n');
   return validatePayload(directory);
 }
 

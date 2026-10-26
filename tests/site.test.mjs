@@ -4,11 +4,16 @@ import { resolve, join, relative } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { test } from 'node:test';
 import { resolveSite } from '../config/site.mjs';
+import { publishedPosts, readBlogPosts } from '../config/blog-content.mjs';
 import { output as packageOutput, routes, srcsetCandidates, validatePayload } from '../scripts/package-pages-preview.mjs';
 
 const root = resolve(import.meta.dirname, '..');
 const cli = join(root, 'node_modules', 'astro', 'bin', 'astro.mjs');
 const pagePaths = ['/', '/nosotros/', '/servicios/'];
+// Articles come from the content directory, so publishing one never requires editing this test.
+const articles = publishedPosts(readBlogPosts(join(root, 'src/content/blog')));
+const blogPaths = ['/blog/', ...articles.map((post) => `/blog/${post.slug}/`)];
+const expectedHtml = [...pagePaths, ...blogPaths].map((path) => `${path.slice(1)}index.html`).sort();
 const email = 'jzavala@jjconsultores.pe';
 const phone = '+51 956 481 871';
 const phoneHref = 'tel:+51956481871';
@@ -32,8 +37,70 @@ function htmlFiles(directory, base = directory) {
 }
 
 function readPages(output) {
-  assert.deepEqual(htmlFiles(output), ['index.html', 'nosotros/index.html', 'servicios/index.html']);
+  assert.deepEqual(htmlFiles(output), expectedHtml);
   return new Map(pagePaths.map((path) => [path, readFileSync(join(output, path, 'index.html'), 'utf8')]));
+}
+
+function readBlogPages(output) {
+  return new Map(blogPaths.map((path) => [path, readFileSync(join(output, path, 'index.html'), 'utf8')]));
+}
+
+const jsonLd = (html) => [...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)].map((match) => JSON.parse(match[1]));
+
+// Rules every public page must satisfy; new pages inherit them without editing the test.
+function assertSearchContract(pages) {
+  const titles = new Set();
+  const descriptions = new Set();
+  for (const [path, html] of pages) {
+    assert.equal((html.match(/<h1\b/g) || []).length, 1, `${path}: one h1`);
+    assert.match(html, /<html lang="es-PE">/, path);
+    const title = html.match(/<title>(.*?)<\/title>/)?.[1];
+    const description = html.match(/<meta name="description" content="([^"]+)"/)?.[1];
+    assert.ok(title && description, `${path}: title and description`);
+    // The brand suffix may be cut by search engines; the part before it carries the keywords and must fit.
+    assert.ok(title.split(' | ')[0].length <= 60 && description.length <= 160, `${path}: search snippet length`);
+    assert.ok(!titles.has(title) && !descriptions.has(description), `${path}: title and description must be unique`);
+    titles.add(title);
+    descriptions.add(description);
+    assert.ok(html.includes(`property="og:title" content="${title}"`), `${path}: social title`);
+    assert.ok(html.includes(`property="og:description" content="${description}"`), `${path}: social description`);
+    assert.doesNotMatch(`${title} ${description}`, /medianas|grandes/, `${path}: metadata avoids size qualifiers`);
+    assert.doesNotMatch(html, /\b(?:mypes?|pymes?|microempresas?)\b|pequeñas\s+y\s+medianas\s+empresas/iu, path);
+    assert.equal((html.match(/empresas medianas y grandes/g) || []).length, path === '/' ? 1 : 0, `${path}: size targeting belongs only in one home FAQ answer`);
+    const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1]);
+    assert.equal(new Set(ids).size, ids.length, `${path}: duplicate IDs`);
+    assert.match(html.match(/<nav\b[^>]*aria-label="Navegación principal"[\s\S]*?<\/nav>/)?.[0] ?? '', /href="\/blog\/"/, `${path}: blog is in the main navigation`);
+  }
+}
+
+function assertBlogPages(pages, domain) {
+  for (const [path, html] of pages) {
+    const isIndex = path === '/blog/';
+    assert.match(html, /<nav class="breadcrumbs"[^>]*aria-label="Ruta de navegación"/, `${path}: breadcrumbs`);
+    assert.equal((html.match(/<a href="\/blog\/" aria-current="page"/g) || []).length, 1, `${path}: Blog is the current section`);
+    assert.doesNotMatch(html, /<form\b/, `${path}: the form lives on the home page`);
+    assert.match(html, /href="\/#contacto"/, `${path}: conversion path`);
+    if (isIndex) {
+      assert.equal((html.match(/class="post-card"/g) || []).length, articles.length, 'index lists every published article');
+      continue;
+    }
+    assert.match(html, /<time datetime="\d{4}-\d{2}-\d{2}"/, `${path}: visible publication date`);
+    assert.ok(html.includes('class="ap-prose"'), `${path}: article body`);
+    if (domain) {
+      assert.match(html, /<meta property="og:type" content="article">/, path);
+      const [business, page] = jsonLd(html);
+      assert.equal(business['@type'], 'ProfessionalService', path);
+      const types = page['@graph'].map((node) => node['@type']);
+      assert.deepEqual(types, ['BreadcrumbList', 'BlogPosting'], path);
+      const post = page['@graph'][1];
+      assert.equal(post.mainEntityOfPage, `${domain}${path}`);
+      assert.equal(post.publisher['@id'], business['@id']);
+      assert.equal(post.headline, html.match(/<h1\b[^>]*>(.*?)<\/h1>/)?.[1].replaceAll('&amp;', '&'));
+      assert.match(post.datePublished, /^\d{4}-\d{2}-\d{2}T/);
+    } else {
+      assert.doesNotMatch(html, /rel="canonical"|application\/ld\+json|property="og:url"|property="og:image"/, `${path}: previews carry no launch metadata`);
+    }
+  }
 }
 
 function assertPageContent(pages, output) {
@@ -194,7 +261,10 @@ test('the primary site preserves all three selected pages and safe preview behav
   const { output } = build('preview', {});
   const pages = readPages(output);
   assertPageContent(pages, output);
-  for (const html of pages.values()) {
+  const blog = readBlogPages(output);
+  assertSearchContract(new Map([...pages, ...blog]));
+  assertBlogPages(blog);
+  for (const html of [...pages.values(), ...blog.values()]) {
     assert.match(html, /<meta name="robots" content="noindex, nofollow">/);
     assert.doesNotMatch(html, /rel="canonical"|application\/ld\+json|property="og:url"|property="og:image"/);
   }
@@ -207,6 +277,14 @@ test('launch-ready metadata gives each primary page its own canonical and shares
   const { output } = build('production', { SITE_URL: domain, PUBLIC_LAUNCH_READY: 'true' });
   const pages = readPages(output);
   assertPageContent(pages, output);
+  const blog = readBlogPages(output);
+  assertSearchContract(new Map([...pages, ...blog]));
+  assertBlogPages(blog, domain);
+  for (const [path, html] of blog) {
+    assert.match(html, /<meta name="robots" content="index, follow">/);
+    assert.ok(html.includes(`<link rel="canonical" href="${domain}${path}">`), path);
+    assert.ok(html.includes(`property="og:url" content="${domain}${path}"`), path);
+  }
   for (const [path, html] of pages) {
     assert.match(html, /<meta name="robots" content="index, follow">/);
     assert.ok(html.includes(`<link rel="canonical" href="${domain}${path}">`));
@@ -233,14 +311,16 @@ test('launch-ready metadata gives each primary page its own canonical and shares
   assert.deepEqual(readFileSync(join(output, 'llms.txt')), readFileSync(join(root, 'public', 'llms.txt')));
 });
 
-test('approval packaging exports only the three generated pages and cannot inherit launch indexing', async () => {
+test('approval packaging exports only the generated pages and cannot inherit launch indexing', async () => {
   const result = spawnSync(process.execPath, [join(root, 'scripts/package-pages-preview.mjs')], {
     cwd: root, env: { ...process.env, SITE_URL: 'https://firma.pe', PUBLIC_LAUNCH_READY: 'true', PUBLIC_CONTACT_ENABLED: 'true', PUBLIC_TURNSTILE_SITE_KEY: 'public-test-sitekey', RESEND_API_KEY: 'private-test-sentinel' }, encoding: 'utf8', timeout: 120_000,
   });
   assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
   const report = await validatePayload(packageOutput);
   assert.equal(report.files.includes('llms.txt'), false);
-  assert.deepEqual(report.files.filter((name) => name.endsWith('.html')), [...routes].sort());
+  assert.deepEqual(report.files.filter((name) => name.endsWith('.html')), expectedHtml);
+  assert.ok(routes.every((route) => report.files.includes(route)));
+  assert.equal(report.files.includes('rss.xml'), false);
   assert.ok(report.files.includes('.nojekyll'));
   const home = readFileSync(join(packageOutput, 'index.html'), 'utf8');
   assert.match(home, /href="\/auditores-preview\/nosotros\/"/);
@@ -251,7 +331,7 @@ test('approval packaging exports only the three generated pages and cannot inher
 test('contact delivery requires a public key and emits no server credentials in enabled output', () => {
   const { output, html } = build('contact-enabled', { PUBLIC_CONTACT_ENABLED: 'true',
     PUBLIC_TURNSTILE_SITE_KEY: 'public-test-sitekey', RESEND_API_KEY: 'private-test-sentinel' });
-  assert.deepEqual(htmlFiles(output), ['index.html', 'nosotros/index.html', 'servicios/index.html']);
+  assert.deepEqual(htmlFiles(output), expectedHtml);
   assert.match(html, /data-contact-mode="live"/);
   assert.match(html, /data-sitekey="public-test-sitekey"/);
   assert.match(html, /challenges.cloudflare.com\/turnstile/);

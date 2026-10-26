@@ -1,6 +1,7 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { defaultAuthor } from './data/blog-utils.mjs';
 import { serviceCatalog } from './data/serviceCatalog';
 
 // A post belongs to one service area so it can link to its commercial page later.
@@ -14,7 +15,7 @@ const blog = defineCollection({
     pubDate: z.coerce.date(),
     updatedDate: z.coerce.date().optional(),
     pillar: z.enum(pillars),
-    author: z.string().default('Equipo J&J'),
+    author: z.string().default(defaultAuthor),
     reviewedBy: z.string().optional(),
     sources: z.array(z.object({ label: z.string(), url: z.url() })).default([]),
     draft: z.boolean().default(false),

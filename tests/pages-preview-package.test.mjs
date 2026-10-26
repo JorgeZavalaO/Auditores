@@ -65,9 +65,14 @@ test('package resolves all three routes, fragments, srcsets, fonts and local scr
   await writeFile(path.join(directory, 'index.html'), '<meta name="robots" content="noindex, nofollow"><div id="inicio"></div>'
     + '<a href="/servicios/#inicio">Servicios</a><a href="/nosotros/#inicio">Nosotros</a><a href="/#inicio">Inicio</a><a href="/">Home</a><a href="#inicio">Sección</a><img src="/_astro/image.webp" srcset="/_astro/image.webp 1x, /_astro/image.webp 2x">'
     + '<link href="/_astro/style.css"><script src="/_astro/local.js"></script>');
+  await mkdir(path.join(directory, 'blog/mi-articulo'), { recursive: true });
+  await writeFile(path.join(directory, 'blog/mi-articulo/index.html'), '<meta name="robots" content="noindex, nofollow"><div id="inicio"></div><a href="/blog/#inicio">Blog</a><a href="#inicio">Sección</a>');
+  await writeFile(path.join(directory, 'rss.xml'), '<rss/>');
   const report = await packagePayload(directory);
-  assert.equal(report.files.filter(file => file.endsWith('.html')).length, 3);
-  assert.ok(routes.includes('nosotros/index.html'));
+  assert.equal(report.files.filter(file => file.endsWith('.html')).length, 5);
+  assert.equal(report.files.includes('rss.xml'), false, 'the feed advertises production URLs and is never part of an approval preview');
+  assert.match(await readFile(path.join(directory, 'blog/mi-articulo/index.html'), 'utf8'), /href="\/auditores-preview\/blog\/#inicio"/);
+  assert.ok(routes.includes('nosotros/index.html') && routes.includes('blog/index.html'));
   assert.match(await readFile(path.join(directory, 'index.html'), 'utf8'), /href="\/auditores-preview\/nosotros\/#inicio"/);
   assert.ok(report.bytes > 0);
   assert.match(await readFile(path.join(directory, '_astro/style.css'), 'utf8'), /auditores-preview/);

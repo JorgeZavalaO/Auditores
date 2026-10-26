@@ -4,7 +4,7 @@ import Icon from './Icon.astro';
 import { company, navigation } from '../data/site';
 interface Props { branded?: boolean; servicesHref?: string; aboutHref?: string; homeHref?: string; anchorBase?: string; }
 const { servicesHref = '/servicios/', aboutHref = '/nosotros/', homeHref = '/', anchorBase = '/' } = Astro.props;
-const navigationHref = (href: string) => href === '#servicios' ? servicesHref : href === '#nosotros' ? aboutHref : `${anchorBase}${href}`;
+const navigationHref = (href: string) => href === '#servicios' ? servicesHref : href === '#nosotros' ? aboutHref : href.startsWith('/') ? href : `${anchorBase}${href}`;
 ---
 <footer class="site-footer">
   <div class="container footer-top"><JJBrand light href={homeHref} /><p>Información clara.<br />Decisiones con confianza.</p><a href={homeHref} class="back-top">Volver al inicio <Icon /></a></div>
