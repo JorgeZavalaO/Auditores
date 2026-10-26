@@ -2,8 +2,11 @@
 import { Image } from 'astro:assets';
 import Icon from './Icon.astro';
 import type { ImageMetadata } from 'astro';
-interface Props { number: string; title: string; description: string; detail: string; image: ImageMetadata; alt: string; }
+import { serviceCatalog } from '../data/serviceCatalog';
+import { servicePath } from '../data/serviceDetails.mjs';
+interface Props { serviceId: string; number: string; title: string; description: string; detail: string; image: ImageMetadata; alt: string; }
 const service = Astro.props;
+const page = serviceCatalog.find((item) => item.id === service.serviceId);
 ---
 <article class="service-card">
   <a href="#contacto" class="service-photo" aria-label={`Consultar sobre ${service.title}`}>
@@ -11,5 +14,12 @@ const service = Astro.props;
     <span class="service-number">{service.number}</span>
     <span class="service-arrow"><Icon /></span>
   </a>
-  <div class="service-copy"><span>{service.detail}</span><h3>{service.title}</h3><p>{service.description}</p></div>
+  <div class="service-copy"><span>{service.detail}</span><h3>{service.title}</h3><p>{service.description}</p>{page && <a class="service-more" href={servicePath(page.slug)}>Conocer el servicio <Icon /></a>}</div>
 </article>
+<style>
+  /* The home services band is dark navy, so the link uses the light palette. */
+  .service-more { display: inline-flex; align-items: center; gap: 10px; margin-top: 16px; color: #dbe2ff; font-size: 12px; font-weight: 800; }
+  .service-more svg { width: 18px; height: 18px; flex: 0 0 auto; }
+  .service-more:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .service-more:focus-visible { outline: 2px solid #dbe2ff; outline-offset: 3px; }
+</style>

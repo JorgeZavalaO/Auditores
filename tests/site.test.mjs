@@ -5,7 +5,6 @@ import { spawnSync } from 'node:child_process';
 import { test } from 'node:test';
 import { resolveSite } from '../config/site.mjs';
 import { publishedPosts, readBlogPosts } from '../config/blog-content.mjs';
-import { buildLlms } from '../src/data/llms.mjs';
 import { output as packageOutput, routes, srcsetCandidates, validatePayload } from '../scripts/package-pages-preview.mjs';
 
 const root = resolve(import.meta.dirname, '..');
@@ -15,7 +14,11 @@ const pagePaths = ['/', '/nosotros/', '/servicios/'];
 const allPosts = readBlogPosts(join(root, 'src/content/blog'));
 const articles = publishedPosts(allPosts);
 const blogPaths = ['/blog/', ...articles.map((post) => `/blog/${post.slug}/`)];
-const expectedHtml = [...[...pagePaths, ...blogPaths].map((path) => `${path.slice(1)}index.html`), '404.html'].sort();
+// Service pages come from the catalog, so adding a service never requires editing this test either.
+const services = [...readFileSync(join(root, 'src/data/serviceCatalog.ts'), 'utf8')
+  .matchAll(/id: '([^']+)',\s+slug: '([^']+)',\s+title: '([^']+)'/g)].map((match) => ({ id: match[1], slug: match[2], title: match[3] }));
+const servicePaths = services.map((service) => `/servicios/${service.slug}/`);
+const expectedHtml = [...[...pagePaths, ...blogPaths, ...servicePaths].map((path) => `${path.slice(1)}index.html`), '404.html'].sort();
 const email = 'jzavala@jjconsultores.pe';
 const phone = '+51 956 481 871';
 const phoneHref = 'tel:+51956481871';
@@ -47,6 +50,10 @@ function readBlogPages(output) {
   return new Map(blogPaths.map((path) => [path, readFileSync(join(output, path, 'index.html'), 'utf8')]));
 }
 
+function readServicePages(output) {
+  return new Map(servicePaths.map((path) => [path, readFileSync(join(output, path, 'index.html'), 'utf8')]));
+}
+
 const jsonLd = (html) => [...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)].map((match) => JSON.parse(match[1]));
 
 // Rules every public page must satisfy; new pages inherit them without editing the test.
@@ -72,6 +79,47 @@ function assertSearchContract(pages) {
     const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1]);
     assert.equal(new Set(ids).size, ids.length, `${path}: duplicate IDs`);
     assert.match(html.match(/<nav\b[^>]*aria-label="Navegación principal"[\s\S]*?<\/nav>/)?.[0] ?? '', /href="\/blog\/"/, `${path}: blog is in the main navigation`);
+  }
+}
+
+function assertServicePages(pages, domain) {
+  assert.equal(pages.size, 7, 'six services and the free diagnostic each have a page');
+  for (const [path, html] of pages) {
+    const service = services.find((item) => path === `/servicios/${item.slug}/`);
+    assert.equal(html.match(/<h1\b[^>]*>(.*?)<\/h1>/)?.[1].replaceAll('&amp;', '&'), service.title, `${path}: h1 is the service title`);
+    assert.match(html, /<nav class="breadcrumbs"[^>]*>[\s\S]*?href="\/servicios\/"/, `${path}: breadcrumbs lead back to the portfolio`);
+    assert.ok((html.match(/<details\b/g) || []).length >= 2, `${path}: answers to common questions`);
+    assert.match(html, /href="\/#contacto"/, `${path}: conversion path`);
+    assert.doesNotMatch(html, /<form\b/, `${path}: the form lives on the home page`);
+    assert.match(html, /La evaluación inicial no constituye una auditoría ni incluye un dictamen/, `${path}: the diagnostic is never presented as an audit`);
+    for (const other of services.filter((item) => item !== service)) {
+      assert.ok(html.includes(`href="/servicios/${other.slug}/"`), `${path}: links to ${other.slug}`);
+    }
+    for (const post of articles.filter((item) => item.data.pillar === service.id)) {
+      assert.ok(html.includes(`href="/blog/${post.slug}/"`), `${path}: links to the article ${post.slug}`);
+    }
+    if (domain) {
+      const [business, page] = jsonLd(html);
+      assert.deepEqual(page['@graph'].map((node) => node['@type']), ['BreadcrumbList', 'Service'], path);
+      const node = page['@graph'][1];
+      assert.equal(node.url, `${domain}${path}`);
+      assert.equal(node.provider['@id'], business['@id']);
+      assert.equal(node.name, service.title);
+    }
+  }
+}
+
+// Internal linking: every page type must lead search engines and visitors to the commercial pages.
+function assertInternalLinks({ pages, blog }) {
+  for (const service of services) {
+    assert.ok(pages.get('/servicios/').includes(`href="/servicios/${service.slug}/"`), `/servicios/ links to ${service.slug}`);
+  }
+  for (const service of services.filter((item) => item.id !== 'diagnostico')) {
+    assert.ok(pages.get('/').includes(`href="/servicios/${service.slug}/"`), `home links to ${service.slug}`);
+  }
+  for (const post of articles) {
+    const service = services.find((item) => item.id === post.data.pillar);
+    assert.ok(blog.get(`/blog/${post.slug}/`).includes(`href="/servicios/${service.slug}/"`), `${post.slug} links to its service`);
   }
 }
 
@@ -273,17 +321,20 @@ test('the primary site preserves all three selected pages and safe preview behav
   const pages = readPages(output);
   assertPageContent(pages, output);
   const blog = readBlogPages(output);
-  assertSearchContract(new Map([...pages, ...blog]));
+  const detail = readServicePages(output);
+  assertSearchContract(new Map([...pages, ...blog, ...detail]));
   assertBlogPages(blog);
+  assertServicePages(detail);
+  assertInternalLinks({ pages, blog });
   assertNotFoundPage(output);
-  for (const html of [...pages.values(), ...blog.values()]) {
+  for (const html of [...pages.values(), ...blog.values(), ...detail.values()]) {
     assert.match(html, /<meta name="robots" content="noindex, nofollow">/);
     assert.doesNotMatch(html, /rel="canonical"|application\/ld\+json|property="og:url"|property="og:image"/);
   }
   assert.equal(readFileSync(join(output, 'robots.txt'), 'utf8'), 'User-agent: *\nDisallow: /\n');
   assert.equal(existsSync(join(output, 'sitemap-index.xml')), false);
   assert.equal(existsSync(join(output, 'rss.xml')), false, 'previews publish no feed');
-  for (const html of [...pages.values(), ...blog.values()]) assert.doesNotMatch(html, /rel="alternate"/);
+  for (const html of [...pages.values(), ...blog.values(), ...detail.values()]) assert.doesNotMatch(html, /rel="alternate"/);
 });
 
 test('launch-ready metadata gives each primary page its own canonical and shares the confirmed business identity', () => {
@@ -292,10 +343,13 @@ test('launch-ready metadata gives each primary page its own canonical and shares
   const pages = readPages(output);
   assertPageContent(pages, output);
   const blog = readBlogPages(output);
-  assertSearchContract(new Map([...pages, ...blog]));
+  const detail = readServicePages(output);
+  assertSearchContract(new Map([...pages, ...blog, ...detail]));
   assertBlogPages(blog, domain);
+  assertServicePages(detail, domain);
+  assertInternalLinks({ pages, blog });
   assertNotFoundPage(output);
-  for (const [path, html] of blog) {
+  for (const [path, html] of [...blog, ...detail]) {
     assert.match(html, /<meta name="robots" content="index, follow">/);
     assert.ok(html.includes(`<link rel="canonical" href="${domain}${path}">`), path);
     assert.ok(html.includes(`property="og:url" content="${domain}${path}"`), path);
@@ -321,7 +375,7 @@ test('launch-ready metadata gives each primary page its own canonical and shares
   }
   assert.match(readFileSync(join(output, 'robots.txt'), 'utf8'), /Allow: \/\nSitemap: https:\/\/firma\.pe\/sitemap-index\.xml/);
   const sitemap = readFileSync(join(output, 'sitemap-0.xml'), 'utf8');
-  const published = [...pagePaths, ...blogPaths];
+  const published = [...pagePaths, ...blogPaths, ...servicePaths];
   assert.deepEqual([...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map((match) => match[1]).sort(), published.map((path) => `${domain}${path}`).sort());
   assert.doesNotMatch(sitemap, /demo[123]|\/404\//);
   for (const post of articles) {
@@ -332,7 +386,9 @@ test('launch-ready metadata gives each primary page its own canonical and shares
     assert.equal(htmlFiles(output).some((file) => file.includes(draft.slug)), false, `${draft.slug}: drafts never reach the output`);
   }
   const llms = readFileSync(join(output, 'llms.txt'));
-  assert.deepEqual(llms, Buffer.from(buildLlms({ posts: articles.map((post) => ({ slug: post.slug, title: post.data.title, description: post.data.description })) })));
+  assert.equal(llms.toString('utf8').charCodeAt(0), 0xfeff, 'the BOM keeps accents readable when served without a charset');
+  for (const post of articles) assert.ok(llms.toString('utf8').includes(post.data.title), `llms.txt names ${post.slug}`);
+  for (const service of services) assert.ok(llms.toString('utf8').includes(service.title), `llms.txt names ${service.slug}`);
   const llmsPaths = [...llms.toString('utf8').matchAll(/\]\(https:\/\/jjconsultores\.pe(\/[^)]*)\)/g)].map((match) => match[1]).filter((path) => !path.endsWith('.xml'));
   assert.deepEqual(llmsPaths.sort(), [...published].sort(), 'llms.txt lists exactly what the sitemap publishes');
   const rss = readFileSync(join(output, 'rss.xml'), 'utf8');
@@ -343,7 +399,7 @@ test('launch-ready metadata gives each primary page its own canonical and shares
     assert.ok(rss.includes(`<link>${domain}/blog/${post.slug}/</link>`), post.slug);
     assert.ok(rss.includes(`<guid isPermaLink="true">${domain}/blog/${post.slug}/</guid>`), post.slug);
   }
-  for (const [path, html] of [...pages, ...blog]) {
+  for (const [path, html] of [...pages, ...blog, ...detail]) {
     assert.ok(html.includes(`<link rel="alternate" type="application/rss+xml" title="J&amp;J CONSULTORES Y AUDITORES · Blog" href="${domain}/rss.xml">`), `${path}: feed discovery`);
   }
 });

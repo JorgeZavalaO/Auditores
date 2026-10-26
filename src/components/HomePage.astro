@@ -9,6 +9,8 @@ import ServiceCard from './ServiceCard.astro';
 import Contact from './Contact.astro';
 import ClientLogoCarousel from './ClientLogoCarousel.astro';
 import { company, featuredServices, supportingServices, process, faqs } from '../data/site';
+import { serviceCatalog } from '../data/serviceCatalog';
+import { servicePath } from '../data/serviceDetails.mjs';
 import advisory from '../assets/photos/advisory.jpg';
 import homeHero from '../../img/Reunion-con-JZFv6.png';
 const metadata = {
@@ -63,7 +65,7 @@ const metadata = {
       <div class="container">
         <div class="services-intro"><SectionHeading light eyebrow="SOLUCIONES PARA TU EMPRESA" title="Control, información y criterio para decidir." description="Auditoría, outsourcing y gestión empresarial. Definimos el alcance de cada servicio según los objetivos y procesos de tu organización." /><a href="#contacto" class="button button-outline">Consultar un servicio <Icon /></a></div>
         <div class="service-grid">{featuredServices.map((service) => <ServiceCard {...service} />)}</div>
-        <div class="supporting-services">{supportingServices.map((service) => <article><Icon name={service.icon} /><div><h3>{service.title}</h3><p>{service.description}</p></div></article>)}</div>
+        <div class="supporting-services">{supportingServices.map((service) => <article><Icon name={service.icon} /><div><h3>{service.title}</h3><p>{service.description}</p><a class="supporting-link" href={servicePath(serviceCatalog.find((item) => item.id === service.serviceId)?.slug ?? '')}>Conocer el servicio <Icon /></a></div></article>)}</div>
       </div>
     </section>
 
@@ -88,3 +90,11 @@ const metadata = {
   </main>
   <Footer />
 </BaseLayout>
+<!-- Global on purpose: a scoped block would stamp data-astro-cid on every home element and change the approved markup. -->
+<style is:global>
+  /* Light palette: the supporting services sit on the dark navy services band. */
+  .supporting-link { display: inline-flex; align-items: center; gap: 10px; margin-top: 12px; color: #dbe2ff; font-size: 12px; font-weight: 800; }
+  .supporting-link svg { width: 18px; height: 18px; flex: 0 0 auto; }
+  .supporting-link:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .supporting-link:focus-visible { outline: 2px solid #dbe2ff; outline-offset: 3px; }
+</style>

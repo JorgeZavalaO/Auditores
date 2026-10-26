@@ -47,6 +47,7 @@ export const clients = [
 
 export const featuredServices = [
   {
+    serviceId: 'auditoria',
     number: '01',
     title: 'Auditoría financiera y tributaria',
     description: 'Una evaluación independiente de la información financiera, los riesgos tributarios y los controles de tu organización.',
@@ -55,6 +56,7 @@ export const featuredServices = [
     alt: 'Documentos contables y herramientas de cálculo sobre una mesa',
   },
   {
+    serviceId: 'outsourcing',
     number: '02',
     title: 'Outsourcing contable y financiero',
     description: 'Apoyo especializado o externalización de funciones contables, con información financiera útil para la gerencia.',
@@ -63,6 +65,7 @@ export const featuredServices = [
     alt: 'Computadora con gráficos financieros sobre un escritorio',
   },
   {
+    serviceId: 'planillas',
     number: '03',
     title: 'Gestión laboral y planillas',
     description: 'Remuneraciones, beneficios sociales, T-Registro y PLAME, con información sustentada y conciliada con tu contabilidad.',
@@ -73,9 +76,9 @@ export const featuredServices = [
 ];
 
 export const supportingServices = [
-  { icon: 'layers', title: 'Procesos y control interno', description: 'Revisamos procedimientos y controles para mejorar la trazabilidad, reducir reprocesos y fortalecer la gestión de riesgos.' },
-  { icon: 'document', title: 'Regularización contable', description: 'Revisamos inconsistencias y pendientes contables y tributarios, con prioridades según su impacto en la información financiera.' },
-  { icon: 'screen', title: 'Consultoría en sistemas ERP', description: 'Optimizamos procesos contables y reportes gerenciales mediante herramientas tecnológicas de gestión.' },
+  { serviceId: 'procesos', icon: 'layers', title: 'Procesos y control interno', description: 'Revisamos procedimientos y controles para mejorar la trazabilidad, reducir reprocesos y fortalecer la gestión de riesgos.' },
+  { serviceId: 'regularizacion', icon: 'document', title: 'Regularización contable', description: 'Revisamos inconsistencias y pendientes contables y tributarios, con prioridades según su impacto en la información financiera.' },
+  { serviceId: 'erp', icon: 'screen', title: 'Consultoría en sistemas ERP', description: 'Optimizamos procesos contables y reportes gerenciales mediante herramientas tecnológicas de gestión.' },
 ];
 
 export const process = [

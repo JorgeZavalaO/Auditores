@@ -15,7 +15,7 @@ function htmlSources(directory) {
 }
 
 test('the public site has only the selected page templates; articles come from content, not new templates', () => {
-  assert.deepEqual(htmlSources(pages), ['404.astro', 'blog/[slug].astro', 'blog/index.astro', 'index.astro', 'nosotros/index.astro', 'servicios/index.astro']);
+  assert.deepEqual(htmlSources(pages), ['404.astro', 'blog/[slug].astro', 'blog/index.astro', 'index.astro', 'nosotros/index.astro', 'servicios/[slug].astro', 'servicios/index.astro']);
 });
 
 test('the preview package accepts the primary routes and blog articles and rejects every old demo route', () => {
@@ -26,6 +26,10 @@ test('the preview package accepts the primary routes and blog articles and rejec
     }
   }
   assert.equal(allowedFile('blog/mi-articulo/index.html'), true);
+  assert.equal(allowedFile('servicios/auditoria-financiera/index.html'), true);
+  for (const file of ['servicios/a/b/index.html', 'servicios/Auditoria/index.html', 'servicios/x/other.html', 'demo1/servicios/x/index.html']) {
+    assert.equal(allowedFile(file), false, file);
+  }
   assert.equal(allowedFile('404.html'), true);
   assert.equal(allowedFile('other/404.html'), false);
   for (const file of ['blog/Mi-Articulo/index.html', 'blog/a/b/index.html', 'blog//index.html', 'blog/-x/index.html', 'blog/x/other.html', 'blog/x/index.html.map']) {
