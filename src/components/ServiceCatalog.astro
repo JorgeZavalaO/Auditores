@@ -17,7 +17,7 @@ const { home } = Astro.props;
         <div class="catalog-value"><h3>Valor para tu empresa</h3><p>{service.value}</p></div>
         <div class="catalog-links">
           <a class="catalog-link" href={servicePath(service.slug)}>Ver el detalle del servicio <Icon /></a>
-          <a class="catalog-link" href={`${home}#contacto`}>Conversemos sobre este servicio <Icon /></a>
+          <a class="catalog-link" href={`${home}?servicio=${service.id}#contacto`}>{service.contactLabel} <Icon /></a>
         </div>
       </div>
     </article>
@@ -26,7 +26,7 @@ const { home } = Astro.props;
 {serviceCatalog.filter((service) => service.freeDiagnosis).map((service) => (
   <section id={service.id} class="catalog-diagnosis" aria-labelledby="diagnosis-title">
     <div><span class="catalog-free">GRATUITO</span><h2 id="diagnosis-title">{service.title}</h2><p>{service.summary}</p></div>
-    <div><h3>Una visión clara para comenzar</h3><ul>{service.scope.map((item) => <li>{item}</li>)}</ul><p>{service.value}</p><a class="catalog-action" href={`${home}#contacto`}>Solicitar diagnóstico gratuito <Icon /></a><a class="catalog-more" href={servicePath(service.slug)}>Ver el detalle del diagnóstico <Icon /></a></div>
+    <div><h3>Una visión clara para comenzar</h3><ul>{service.scope.map((item) => <li>{item}</li>)}</ul><p>{service.value}</p><a class="catalog-action" href={`${home}?servicio=${service.id}#contacto`}>Solicitar diagnóstico gratuito <Icon /></a><a class="catalog-more" href={servicePath(service.slug)}>Ver el detalle del diagnóstico <Icon /></a></div>
   </section>
 ))}
 <style>

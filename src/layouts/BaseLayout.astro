@@ -5,6 +5,7 @@ import '@fontsource/manrope/latin-600.css';
 import '@fontsource/manrope/latin-700.css';
 import '@fontsource/manrope/latin-800.css';
 import '../styles/global.css';
+import WhatsAppLink from '../components/WhatsAppLink.astro';
 import { company } from '../data/site';
 import { serviceCatalog } from '../data/serviceCatalog';
 import { servicePath } from '../data/serviceDetails.mjs';
@@ -95,5 +96,5 @@ const feedUrl = canonical && deployment.origin ? new URL('/rss.xml', deployment.
     {schema && <script type="application/ld+json" set:html={JSON.stringify(schema).replace(/</g, '\\u003c')} />}
     {pageSchema && <script type="application/ld+json" set:html={JSON.stringify(pageSchema).replace(/</g, '\\u003c')} />}
   </head>
-  <body><a href="#contenido" class="skip-link">Saltar al contenido</a><slot /></body>
+  <body><a href="#contenido" class="skip-link">Saltar al contenido</a><slot />{!noindex && <WhatsAppLink />}</body>
 </html>

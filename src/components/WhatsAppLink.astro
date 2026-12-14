@@ -1,0 +1,38 @@
+---
+import { company } from '../data/site';
+import { serviceCatalog } from '../data/serviceCatalog';
+import { servicePath } from '../data/serviceDetails.mjs';
+import Icon from './Icon.astro';
+
+const path = Astro.url.pathname;
+const service = serviceCatalog.find(item => servicePath(item.slug) === path);
+const topic = service?.title ?? (path.startsWith('/blog/') ? 'una publicación de su blog' : 'los servicios de J&J para mi empresa');
+const message = `Hola, quisiera más información sobre ${topic}. ¿Podrían orientarme?`;
+const href = `https://wa.me/${company.phone.replace(/\D/g, '')}?text=${encodeURIComponent(message)}`;
+---
+<a class="whatsapp" href={href} target="_blank" rel="noopener noreferrer" aria-label="Consultar por WhatsApp (abre otra pestaña)">
+  <Icon name="phone" /> WhatsApp
+</a>
+<style>
+  .whatsapp {
+    position: fixed;
+    right: max(16px, env(safe-area-inset-right));
+    bottom: calc(16px + env(safe-area-inset-bottom));
+    z-index: 12;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #096644;
+    color: white;
+    font: 700 14px/1.4 Manrope, sans-serif;
+    padding: 13px 18px;
+    border-radius: 30px;
+    box-shadow: 0 4px 14px #09134c30;
+  }
+  .whatsapp:hover { background: #054d33; }
+  .whatsapp:focus-visible { outline: 3px solid white; box-shadow: 0 0 0 6px #0a1267; }
+  body:has(#diagnostic-form:focus-within) .whatsapp { display: none; }
+  @media (max-width: 600px) {
+    .whatsapp { right: 10px; padding: 12px; font-size: 12px; }
+  }
+</style>

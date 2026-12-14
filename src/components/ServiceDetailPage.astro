@@ -35,7 +35,7 @@ const structuredData = ({ origin, url, businessId }: { origin: string; url: stri
         <span class="sd-eyebrow"><Icon name={service.icon} />{free ? 'GRATUITO' : 'SERVICIO'}</span>
         <h1>{service.title}</h1>
         <p class="sd-lead">{service.summary}</p>
-        <a class="button" href={`${home}#contacto`}>{service.contactLabel} <Icon /></a>
+        <a class="button" href={`${home}?servicio=${service.id}#contacto`}>{service.contactLabel} <Icon /></a>
       </div>
     </section>
 
@@ -89,7 +89,7 @@ const structuredData = ({ origin, url, businessId }: { origin: string; url: stri
           <h2 id="cta-title">Conozcamos las prioridades de tu empresa.</h2>
           <p>Podemos comenzar con un diagnóstico contable y tributario gratuito, de alcance acordado. La evaluación inicial no constituye una auditoría ni incluye un dictamen.</p>
         </div>
-        <a class="button" href={`${home}#contacto`}>Solicitar diagnóstico gratuito <Icon /></a>
+        <a class="button" href="/?servicio=diagnostico#contacto">Solicitar diagnóstico gratuito <Icon /></a>
       </div>
     </section>
   </main>

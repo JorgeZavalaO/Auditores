@@ -30,7 +30,7 @@ const metadata = {
           <span class="eyebrow"><span></span>AUDITORÍA Y ASESORÍA CONTABLE EN PERÚ</span>
           <h1>Detecta riesgos antes de decidir.<br /><span>Toma el control de tus finanzas.</span></h1>
           <p>Ayudamos a las empresas en Perú a revisar sus estados financieros, identificar riesgos tributarios y ordenar su contabilidad. Empieza con un diagnóstico gratuito.</p>
-          <div class="hero-actions"><a href="#contacto" class="button">Solicitar diagnóstico gratuito <Icon /></a><a href="#servicios" class="text-link">Explorar servicios <Icon /></a></div>
+          <div class="hero-actions"><a href="#contacto" data-consult="diagnostico" class="button">Solicitar diagnóstico gratuito <Icon /></a><a href="#servicios" class="text-link">Explorar servicios <Icon /></a></div>
           <div class="hero-assurance"><span><Icon name="check" />Atención personalizada</span><span><Icon name="check" />Información confidencial</span></div>
         </div>
         <div class="hero-visual home-hero-visual">
@@ -57,7 +57,7 @@ const metadata = {
           <p>Somos una firma peruana de consultoría y auditoría al servicio de las empresas. Nuestros socios cuentan con 20 años de experiencia en los sectores comercial, industrial y construcción.</p>
           <div class="about-values"><div><Icon name="check" /><span><strong>Anticiparnos, no solo corregir</strong>Identificamos riesgos y proponemos acciones preventivas.</span></div><div><Icon name="check" /><span><strong>Explicar con claridad</strong>Información útil y comprensible para decidir con criterio.</span></div></div>
           <a href="#metodologia" class="text-link">Conoce nuestra forma de trabajar <Icon /></a>
-          <div data-about-link><a href="/nosotros/" class="text-link">Conoce nuestra firma <Icon /></a></div>
+          <div data-about-link><a href="/nosotros/" class="text-link">Conoce nuestra firma <Icon /></a> <a class="text-link" href="/nosotros/#equipo">Conoce a nuestro CEO <Icon /></a></div>
         </div>
       </div>
     </section>
@@ -71,7 +71,7 @@ const metadata = {
     </section>
 
     <section class="diagnostic-section">
-      <div class="container diagnostic-inner"><div class="diagnostic-label"><span>EVALUACIÓN INICIAL</span><strong>Diagnóstico<br />gratuito.</strong></div><div class="diagnostic-copy"><h2>Identifica riesgos. Define prioridades.</h2><p>Revisamos información contable y tributaria seleccionada, con un alcance acordado previamente. Es una evaluación inicial: no constituye una auditoría ni incluye un dictamen.{diagnosis && <a href={servicePath(diagnosis.slug)}> <u>Ver alcance del diagnóstico gratuito</u></a>}</p></div><a href="#contacto" class="button">Solicitar diagnóstico <Icon /></a></div>
+      <div class="container diagnostic-inner"><div class="diagnostic-label"><span>EVALUACIÓN INICIAL</span><strong>Diagnóstico<br />gratuito.</strong></div><div class="diagnostic-copy"><h2>Identifica riesgos. Define prioridades.</h2><p>Revisamos información contable y tributaria seleccionada, con un alcance acordado previamente. Es una evaluación inicial: no constituye una auditoría ni incluye un dictamen.{diagnosis && <a href={servicePath(diagnosis.slug)}> <u>Ver alcance del diagnóstico gratuito</u></a>}</p></div><a href="#contacto" data-consult="diagnostico" class="button">Solicitar diagnóstico <Icon /></a></div>
     </section>
 
     <section id="metodologia" class="process-section section-space">

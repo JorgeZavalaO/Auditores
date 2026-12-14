@@ -30,7 +30,7 @@ const isCurrent = (href: string) => (aboutCurrent && href === '#nosotros') || (b
     <button class="menu-toggle" type="button" aria-controls="primary-navigation" aria-expanded="false" aria-label="Abrir menú de navegación" hidden><span></span><span></span></button>
     <nav id="primary-navigation" aria-label="Navegación principal">
       {navigation.map((item) => <a href={navigationHref(item.href)} aria-current={isCurrent(item.href) ? 'page' : undefined}>{item.label}</a>)}
-      <a class="button button-small" href={`${anchorBase}#contacto`}>Solicitar diagnóstico <Icon /></a>
+      <a class="button button-small" href={Astro.url.pathname !== '/' ? "/?servicio=diagnostico#contacto" : "#contacto"} data-consult="diagnostico">Solicitar diagnóstico <Icon /></a>
     </nav>
   </div>
 </header>

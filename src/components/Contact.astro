@@ -1,7 +1,7 @@
 ---
 import Icon from './Icon.astro';
 import { company } from '../data/site';
-import { contactServices } from '../data/contact-options.mjs';
+import { contactOptions } from '../data/contact-options.mjs';
 import contactScript from '../scripts/contact-form.js?raw';
 const email = company.email;
 const phone = company.phone;
@@ -18,7 +18,7 @@ const enabled = import.meta.env.PUBLIC_CONTACT_ENABLED !== 'false' && Boolean(si
         <div><span class="contact-icon"><Icon name="phone" /></span><div><small>Teléfono de contacto</small><a class="contact-phone" href={`tel:${phone.replace(/\s/g, '')}`}><strong>{phone}</strong></a></div></div>
         <div><span class="contact-icon"><Icon name="mail" /></span><div><small>Correo electrónico</small><a class="contact-email" href={`mailto:${email}`}><strong>{email}</strong></a></div></div>
       </div>
-      <div class="contact-note"><Icon name="shield" /><span>La confidencialidad y el trato cercano son parte de nuestra forma de trabajar.</span></div>
+      <div class="contact-note"><Icon name="shield" /><span>Tu consulta es confidencial. Te responderemos al correo que indiques.</span></div>
     </div>
     <div class="form-panel">
       <div class="form-heading"><h3>Hablemos de tu empresa</h3><span>Evaluación inicial gratuita</span></div>
@@ -32,21 +32,33 @@ const enabled = import.meta.env.PUBLIC_CONTACT_ENABLED !== 'false' && Boolean(si
         <label>¿En qué podemos ayudarte?
           <select name="service" required>
             <option value="">Selecciona un servicio</option>
-            {contactServices.map((service) => <option>{service}</option>)}
+            {Object.entries(contactOptions).map(([id, service]) => <option data-service={id}>{service}</option>)}
           </select>
         </label>
-        <label>Objetivos de la consulta <textarea name="message" rows="3" placeholder="Indica el área o proceso a revisar y las prioridades de tu empresa. No incluyas información confidencial." maxlength="2000"></textarea></label>
+        <label>Mensaje (opcional) <textarea name="message" rows="3" placeholder="Indica el área o proceso a revisar y las prioridades de tu empresa. No incluyas información confidencial." maxlength="2000"></textarea></label>
         {enabled && <>
           <div class="contact-trap" aria-hidden="true"><label>Sitio web <input type="text" name="website" tabindex="-1" autocomplete="off" /></label></div>
           <div id="contact-verification"></div>
         </>}
-        <button class="button form-submit" type="submit" disabled={enabled}>{enabled ? 'Enviar solicitud de diagnóstico' : 'Probar solicitud de diagnóstico'} <Icon /></button>
+        <button class="button form-submit" type="submit" disabled={enabled}>{enabled ? 'Enviar consulta' : 'Probar consulta'} <Icon /></button>
         <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
         <noscript><p class="preview-notice">{enabled ? 'Para enviar el formulario active JavaScript o escriba directamente al correo de contacto.' : 'La demostración necesita JavaScript. Esta vista previa no envía tus datos.'}</p></noscript>
       </form>
     </div>
   </div>
 </section>
+<script>
+  const select = document.querySelector<HTMLSelectElement>('#diagnostic-form select[name="service"]');
+  function chooseService(id: string | null) {
+    if (!id || !select) return;
+    const option = Array.from(select.options).find(item => item.dataset.service === id);
+    if (option) select.value = option.value;
+  }
+  chooseService(new URLSearchParams(location.search).get('servicio'));
+  document.querySelectorAll<HTMLAnchorElement>('a[data-consult]').forEach(link => {
+    link.addEventListener('click', () => chooseService(link.dataset.consult ?? null));
+  });
+</script>
 {enabled && <>
   <script is:inline set:html={contactScript}></script>
   <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=jjContactReady&render=explicit" async defer></script>

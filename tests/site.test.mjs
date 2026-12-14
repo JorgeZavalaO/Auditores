@@ -89,11 +89,13 @@ function assertServicePages(pages, domain) {
     assert.equal(html.match(/<h1\b[^>]*>(.*?)<\/h1>/)?.[1].replaceAll('&amp;', '&'), service.title, `${path}: h1 is the service title`);
     assert.match(html, /<nav class="breadcrumbs"[^>]*>[\s\S]*?href="\/servicios\/"/, `${path}: breadcrumbs lead back to the portfolio`);
     assert.ok((html.match(/<details\b/g) || []).length >= 2, `${path}: answers to common questions`);
-    assert.match(html, /href="\/#contacto"/, `${path}: conversion path`);
+    assert.match(html, /href="\/(?:\?servicio=diagnostico)?#contacto"/, `${path}: conversion path`);
     assert.doesNotMatch(html, /<form\b/, `${path}: the form lives on the home page`);
     assert.match(html, /La evaluación inicial no constituye una auditoría ni incluye un dictamen/, `${path}: the diagnostic is never presented as an audit`);
     const hero = html.match(/<section class="sd-hero"[\s\S]*?<\/section>/)?.[0] ?? '';
-    assert.ok(hero.includes('href="/#contacto"') && !hero.includes('Conversemos sobre este servicio'), path);
+    assert.ok(hero.includes(`href="/?servicio=${service.id}#contacto"`), path);
+    const whatsapp = html.match(/href="(https:\/\/wa\.me\/51956481871\?text=[^"]+)"/)?.[1];
+    assert.ok(whatsapp && new URL(whatsapp).searchParams.get('text').includes(service.title), path);
     for (const other of services.filter((item) => item !== service)) {
       assert.ok(html.includes(`href="/servicios/${other.slug}/"`), `${path}: links to ${other.slug}`);
     }
@@ -140,7 +142,7 @@ function assertBlogPages(pages, domain) {
     assert.match(html, /<nav class="breadcrumbs"[^>]*aria-label="Ruta de navegación"/, `${path}: breadcrumbs`);
     assert.equal((html.match(/<a href="\/blog\/" aria-current="page"/g) || []).length, 1, `${path}: Blog is the current section`);
     assert.doesNotMatch(html, /<form\b/, `${path}: the form lives on the home page`);
-    assert.match(html, /href="\/#contacto"/, `${path}: conversion path`);
+    assert.match(html, /href="\/(?:\?servicio=diagnostico)?#contacto"/, `${path}: conversion path`);
     if (isIndex) {
       assert.equal((html.match(/class="post-card"/g) || []).length, articles.length, 'index lists every published article');
       continue;
@@ -263,6 +265,7 @@ function assertPageContent(pages, output) {
   const catalogSource = readFileSync(join(root, 'src/data/serviceCatalog.ts'), 'utf8');
   const serviceIds = [...catalogSource.matchAll(/id: '([^']+)'/g)].map((match) => match[1]);
   assert.equal(serviceIds.length, 7);
+  for (const id of serviceIds) assert.ok(home.includes(`<option data-service="${id}"`), id);
   for (const id of serviceIds) assert.ok(services.includes(`id="${id}"`), id);
   assert.equal((services.match(/class="catalog-service"/g) || []).length, 6);
   assert.match(services, /id="diagnostico"/);

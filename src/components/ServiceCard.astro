@@ -9,7 +9,7 @@ const service = Astro.props;
 const page = serviceCatalog.find((item) => item.id === service.serviceId);
 ---
 <article class="service-card">
-  <a href="#contacto" class="service-photo" aria-label={`Consultar sobre ${service.title}`}>
+  <a href="#contacto" data-consult={service.serviceId} class="service-photo" aria-label={`Consultar sobre ${service.title}`}>
     <Image src={service.image} alt={service.alt} widths={[420, 720]} sizes="(max-width: 650px) 90vw, (max-width: 900px) 44vw, 30vw" format="webp" loading="lazy" />
     <span class="service-number">{service.number}</span>
     <span class="service-arrow"><Icon /></span>
