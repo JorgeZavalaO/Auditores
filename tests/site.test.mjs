@@ -92,6 +92,8 @@ function assertServicePages(pages, domain) {
     assert.match(html, /href="\/#contacto"/, `${path}: conversion path`);
     assert.doesNotMatch(html, /<form\b/, `${path}: the form lives on the home page`);
     assert.match(html, /La evaluación inicial no constituye una auditoría ni incluye un dictamen/, `${path}: the diagnostic is never presented as an audit`);
+    const hero = html.match(/<section class="sd-hero"[\s\S]*?<\/section>/)?.[0] ?? '';
+    assert.ok(hero.includes('href="/#contacto"') && !hero.includes('Conversemos sobre este servicio'), path);
     for (const other of services.filter((item) => item !== service)) {
       assert.ok(html.includes(`href="/servicios/${other.slug}/"`), `${path}: links to ${other.slug}`);
     }
@@ -216,7 +218,7 @@ function assertPageContent(pages, output) {
   assert.equal(titles.size, 3, 'Each intent needs a distinct title');
   assert.equal(descriptions.size, 3, 'Each intent needs a distinct description');
   const home = pages.get('/');
-  assert.match(home, /Claridad en tus números/);
+  assert.match(home, /Detecta riesgos antes de decidir/);
   assert.match(home, /class="hero-visual home-hero-visual"/);
   assert.match(home, /class="hero-photo home-hero-photo"/);
   assert.match(home, /Equipo profesional reunido en una oficina/);

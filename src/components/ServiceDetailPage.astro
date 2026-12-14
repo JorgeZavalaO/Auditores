@@ -35,7 +35,7 @@ const structuredData = ({ origin, url, businessId }: { origin: string; url: stri
         <span class="sd-eyebrow"><Icon name={service.icon} />{free ? 'GRATUITO' : 'SERVICIO'}</span>
         <h1>{service.title}</h1>
         <p class="sd-lead">{service.summary}</p>
-        <a class="button" href={`${home}#contacto`}>{free ? 'Solicitar diagnóstico gratuito' : 'Conversemos sobre este servicio'} <Icon /></a>
+        <a class="button" href={`${home}#contacto`}>{service.contactLabel} <Icon /></a>
       </div>
     </section>
 
