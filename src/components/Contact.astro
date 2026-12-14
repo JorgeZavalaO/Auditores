@@ -2,6 +2,15 @@
 import Icon from './Icon.astro';
 import { company } from '../data/site';
 import { contactOptions } from '../data/contact-options.mjs';
+const shortLabels = {
+  diagnostico: 'Diagnóstico gratis',
+  outsourcing: 'Outsourcing contable',
+  auditoria: 'Auditoría',
+  planillas: 'Planillas',
+  procesos: 'Control interno',
+  regularizacion: 'Regularización',
+  erp: 'Consultoría ERP',
+};
 import contactScript from '../scripts/contact-form.js?raw';
 const email = company.email;
 const phone = company.phone;
@@ -32,7 +41,9 @@ const enabled = import.meta.env.PUBLIC_CONTACT_ENABLED !== 'false' && Boolean(si
         <label>¿En qué podemos ayudarte?
           <select name="service" required>
             <option value="">Selecciona un servicio</option>
-            {Object.entries(contactOptions).map(([id, service]) => <option data-service={id}>{service}</option>)}
+            {Object.entries(contactOptions).map(([id, service]) => (
+              <option data-service={id} value={service} data-short={shortLabels[id as keyof typeof shortLabels]}>{service}</option>
+            ))}
           </select>
         </label>
         <label>Mensaje (opcional) <textarea name="message" rows="3" placeholder="Indica el área o proceso a revisar y las prioridades de tu empresa. No incluyas información confidencial." maxlength="2000"></textarea></label>
@@ -49,6 +60,16 @@ const enabled = import.meta.env.PUBLIC_CONTACT_ENABLED !== 'false' && Boolean(si
 </section>
 <script>
   const select = document.querySelector<HTMLSelectElement>('#diagnostic-form select[name="service"]');
+  if (select) {
+    const compact = matchMedia('(max-width: 600px)');
+    const updateLabels = () => {
+      for (const option of Array.from(select.options)) {
+        if (option.dataset.short) option.text = compact.matches ? option.dataset.short : option.value;
+      }
+    };
+    updateLabels();
+    compact.addEventListener('change', updateLabels);
+  }
   function chooseService(id: string | null) {
     if (!id || !select) return;
     const option = Array.from(select.options).find(item => item.dataset.service === id);
@@ -74,6 +95,7 @@ const enabled = import.meta.env.PUBLIC_CONTACT_ENABLED !== 'false' && Boolean(si
   });
 </script>
 <style>
+  input::placeholder, textarea::placeholder { color: var(--muted); }
   .contact-email, .contact-phone { color: inherit; text-decoration: none; }
   .contact-email:focus-visible, .contact-phone:focus-visible { outline: 2px solid #0a1267; outline-offset: 3px; }
   .contact-trap { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }

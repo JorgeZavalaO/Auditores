@@ -13,6 +13,16 @@ const href = `https://wa.me/${company.phone.replace(/\D/g, '')}?text=${encodeURI
 <a class="whatsapp" href={href} target="_blank" rel="noopener noreferrer" aria-label="Consultar por WhatsApp (abre otra pestaña)">
   <Icon name="phone" /> WhatsApp
 </a>
+<script>
+  const contact = document.getElementById('contacto');
+  const whatsapp = document.querySelector<HTMLAnchorElement>('.whatsapp');
+  if (contact && whatsapp) {
+    const observer = new IntersectionObserver(([entry]) => {
+      whatsapp.hidden = entry.isIntersecting;
+    });
+    observer.observe(contact);
+  }
+</script>
 <style>
   .whatsapp {
     position: fixed;
@@ -31,7 +41,7 @@ const href = `https://wa.me/${company.phone.replace(/\D/g, '')}?text=${encodeURI
   }
   .whatsapp:hover { background: #054d33; }
   .whatsapp:focus-visible { outline: 3px solid white; box-shadow: 0 0 0 6px #0a1267; }
-  body:has(#diagnostic-form:focus-within) .whatsapp { display: none; }
+  .whatsapp[hidden], body:has(#diagnostic-form:focus-within) .whatsapp { display: none; }
   @media (max-width: 600px) {
     .whatsapp { right: 10px; padding: 12px; font-size: 12px; }
   }
