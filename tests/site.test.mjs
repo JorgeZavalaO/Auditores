@@ -370,7 +370,13 @@ test('launch-ready metadata gives each primary page its own canonical and shares
     assert.doesNotMatch(schema.description, /medianas|grandes/);
     assert.doesNotMatch(schema.description, /\b(?:mypes?|pymes?)\b/i);
     assert.equal(schema.description, pages.get('/').match(/<meta name="description" content="([^"]+)"/)?.[1]);
-    assert.equal(schema.hasOfferCatalog.itemListElement.length, 3);
+    const offers = schema.hasOfferCatalog.itemListElement;
+    assert.deepEqual(offers.map(({ itemOffered }) => itemOffered['@id']),
+      servicePaths.map((path) => `${domain}${path}#service`));
+    if (path === '/') {
+      assert.ok(html.includes('href="/servicios/diagnostico-contable-y-tributario/"'));
+      assert.ok(html.includes('Firma de auditores y consultores en Perú'));
+    }
     assert.equal('address' in schema, false);
   }
   assert.match(readFileSync(join(output, 'robots.txt'), 'utf8'), /Allow: \/\nSitemap: https:\/\/firma\.pe\/sitemap-index\.xml/);

@@ -11,6 +11,7 @@ import ClientLogoCarousel from './ClientLogoCarousel.astro';
 import { company, featuredServices, supportingServices, process, faqs } from '../data/site';
 import { serviceCatalog } from '../data/serviceCatalog';
 import { servicePath } from '../data/serviceDetails.mjs';
+const diagnosis = serviceCatalog.find((service) => service.freeDiagnosis);
 import advisory from '../assets/photos/advisory.jpg';
 import homeHero from '../../img/Reunion-con-JZFv6.png';
 const metadata = {
@@ -70,7 +71,7 @@ const metadata = {
     </section>
 
     <section class="diagnostic-section">
-      <div class="container diagnostic-inner"><div class="diagnostic-label"><span>EVALUACIÓN INICIAL</span><strong>Diagnóstico<br />gratuito.</strong></div><div class="diagnostic-copy"><h2>Identifica riesgos. Define prioridades.</h2><p>Revisamos información contable y tributaria seleccionada, con un alcance acordado previamente. Es una evaluación inicial: no constituye una auditoría ni incluye un dictamen.</p></div><a href="#contacto" class="button">Solicitar diagnóstico <Icon /></a></div>
+      <div class="container diagnostic-inner"><div class="diagnostic-label"><span>EVALUACIÓN INICIAL</span><strong>Diagnóstico<br />gratuito.</strong></div><div class="diagnostic-copy"><h2>Identifica riesgos. Define prioridades.</h2><p>Revisamos información contable y tributaria seleccionada, con un alcance acordado previamente. Es una evaluación inicial: no constituye una auditoría ni incluye un dictamen.{diagnosis && <a href={servicePath(diagnosis.slug)}> <u>Ver alcance del diagnóstico gratuito</u></a>}</p></div><a href="#contacto" class="button">Solicitar diagnóstico <Icon /></a></div>
     </section>
 
     <section id="metodologia" class="process-section section-space">

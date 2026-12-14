@@ -11,8 +11,8 @@ const proposal = 'El alcance, los entregables y los plazos se definen en una pro
  */
 export const serviceDetails = {
   auditoria: {
-    metaTitle: 'Auditoría financiera y tributaria para empresas',
-    metaDescription: 'Evaluación independiente de la información financiera, los riesgos tributarios y los controles de tu empresa en Perú. Conoce el alcance del servicio.',
+    metaTitle: 'Auditoría financiera y tributaria en Perú',
+    metaDescription: 'Revisamos tus estados financieros, controles y riesgos tributarios. Conoce qué incluye la auditoría para empresas y solicita una propuesta.',
     situations: [
       'La gerencia necesita una perspectiva independiente sobre la información financiera que utiliza para decidir.',
       'Quieres conocer los riesgos tributarios y las debilidades de control antes de que se conviertan en contingencias.',
@@ -24,8 +24,8 @@ export const serviceDetails = {
     ],
   },
   outsourcing: {
-    metaTitle: 'Outsourcing contable y financiero para empresas',
-    metaDescription: 'Apoyo especializado o externalización de funciones contables y financieras para tu empresa, con responsabilidades y entregables definidos en una propuesta.',
+    metaTitle: 'Outsourcing contable y financiero en Perú',
+    metaDescription: 'Delega funciones contables y financieras o refuerza tu equipo. Conoce cómo acordamos responsabilidades y entregables para empresas en Perú.',
     situations: [
       'Tu equipo contable necesita refuerzo especializado en tareas o periodos específicos.',
       'Prefieres externalizar funciones contables acordadas para concentrarte en tu operación.',
@@ -37,8 +37,8 @@ export const serviceDetails = {
     ],
   },
   planillas: {
-    metaTitle: 'Gestión laboral y administración de planillas',
-    metaDescription: 'Administración de planillas, beneficios sociales, T-Registro y PLAME con información sustentada y conciliada con la contabilidad de tu empresa.',
+    metaTitle: 'Gestión de planillas y administración laboral en Perú',
+    metaDescription: 'Administramos planillas y beneficios sociales para empresas en Perú. Conoce cómo conciliamos T-Registro, PLAME y la información contable.',
     situations: [
       'Quieres ordenar remuneraciones, beneficios sociales y documentación laboral.',
       'Necesitas que la información de planillas esté conciliada con la contabilidad.',
@@ -50,8 +50,8 @@ export const serviceDetails = {
     ],
   },
   procesos: {
-    metaTitle: 'Optimización de procesos contables y control interno',
-    metaDescription: 'Diseñamos, revisamos y mejoramos los procedimientos contables, administrativos y de control interno de tu empresa para reducir reprocesos.',
+    metaTitle: 'Consultoría de control interno y procesos contables',
+    metaDescription: 'Detecta fallas en tus procesos contables. Revisamos y diseñamos controles para empresas que necesitan reducir errores y reprocesos.',
     situations: [
       'Los cierres o reportes dependen de tareas manuales y reprocesos frecuentes.',
       'Falta trazabilidad sobre quién registra, revisa y aprueba la información.',
@@ -63,8 +63,8 @@ export const serviceDetails = {
     ],
   },
   regularizacion: {
-    metaTitle: 'Regularización contable y tributaria para empresas',
-    metaDescription: 'Ordenamos, actualizamos y reconstruimos información contable y tributaria de empresas con atrasos, inconsistencias o declaraciones pendientes.',
+    metaTitle: 'Regularización contable y tributaria en Perú',
+    metaDescription: '¿Tu contabilidad está atrasada? Ayudamos a empresas a reconstruir registros, ordenar documentos y revisar declaraciones pendientes.',
     situations: [
       'Tu contabilidad tiene periodos sin registrar o sin actualizar.',
       'Existen inconsistencias entre registros, documentos de sustento y declaraciones.',
@@ -76,8 +76,8 @@ export const serviceDetails = {
     ],
   },
   erp: {
-    metaTitle: 'Consultoría en sistemas ERP contables para empresas',
-    metaDescription: 'Asesoramos a tu empresa en la organización de procesos contables y reportes gerenciales mediante sistemas ERP y herramientas tecnológicas.',
+    metaTitle: 'Consultoría ERP para procesos contables',
+    metaDescription: 'Organiza los procesos contables y reportes de gestión de tu empresa. Conoce el alcance de nuestra consultoría ERP para empresas en Perú.',
     situations: [
       'Evalúas incorporar un sistema contable o ERP y quieres ordenar tus procesos primero.',
       'Tu sistema actual no entrega reportes útiles para la gerencia.',
@@ -90,7 +90,7 @@ export const serviceDetails = {
   },
   diagnostico: {
     metaTitle: 'Diagnóstico contable y tributario gratuito',
-    metaDescription: 'Evaluación inicial gratuita de la información contable, tributaria y documental de tu empresa, con alcance acordado. No es una auditoría ni incluye dictamen.',
+    metaDescription: 'Solicita una revisión inicial sin costo para empresas. Acordamos qué información revisar y priorizamos riesgos. No es una auditoría ni incluye dictamen.',
     situations: [
       'No tienes claro en qué situación está tu información contable y tributaria.',
       'Quieres priorizar acciones antes de contratar un servicio específico.',

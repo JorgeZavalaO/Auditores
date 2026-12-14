@@ -20,8 +20,8 @@ export const company = {
   email: 'jzavala@jjconsultores.pe',
   phone: '+51 956 481 871',
   contactIsExample: false,
-  title: 'Auditoría y consultoría para empresas en Perú | J&J',
-  description: 'Auditoría financiera y tributaria, outsourcing contable y control interno para empresas en Perú. Información confiable para decisiones gerenciales.',
+  title: 'Firma de auditores y consultores en Perú | J&J',
+  description: 'Auditoría financiera y tributaria, outsourcing contable y control interno para empresas en Perú. Solicita un diagnóstico inicial gratuito.',
 };
 
 export const navigation = [

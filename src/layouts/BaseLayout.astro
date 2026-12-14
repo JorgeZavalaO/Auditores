@@ -1,11 +1,13 @@
 ---
-import '@fontsource/manrope/400.css';
-import '@fontsource/manrope/500.css';
-import '@fontsource/manrope/600.css';
-import '@fontsource/manrope/700.css';
-import '@fontsource/manrope/800.css';
+import '@fontsource/manrope/latin-400.css';
+import '@fontsource/manrope/latin-500.css';
+import '@fontsource/manrope/latin-600.css';
+import '@fontsource/manrope/latin-700.css';
+import '@fontsource/manrope/latin-800.css';
 import '../styles/global.css';
-import { company, featuredServices } from '../data/site';
+import { company } from '../data/site';
+import { serviceCatalog } from '../data/serviceCatalog';
+import { servicePath } from '../data/serviceDetails.mjs';
 import { resolveSite } from '../../config/site.mjs';
 import { getImage } from 'astro:assets';
 import socialPhoto from '../../img/Reunion-con-JZFv6.png';
@@ -45,7 +47,14 @@ const schema = canonical ? {
   hasOfferCatalog: {
     '@type': 'OfferCatalog',
     name: 'Servicios contables y de auditoría',
-    itemListElement: featuredServices.map((service) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: service.title, description: service.description } })),
+    itemListElement: serviceCatalog.map((service) => {
+      const url = new URL(servicePath(service.slug), canonical).href;
+      return {
+        '@type': 'Offer',
+        url,
+        itemOffered: { '@type': 'Service', '@id': `${url}#service`, name: service.title, description: service.summary, url },
+      };
+    }),
   },
 } : undefined;
 const pageNodes = canonical && deployment.origin && structuredData
